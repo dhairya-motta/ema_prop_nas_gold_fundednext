@@ -1,0 +1,65 @@
+//@version=5
+strategy("Gold (XAU/USD) Daily Manipulation Candle (50% Retracement)", overlay=true, initial_capital=200000, default_qty_type=strategy.percent_of_equity, default_qty_value=1.0)
+
+// Inputs
+tpRatio   = input.float(2.0, "Take Profit Multiplier (R:R)")
+emaFast   = input.int(20, "Trend Filter EMA Fast")
+emaSlow   = input.int(50, "Trend Filter EMA Slow")
+
+// Indicators
+fastEMA = ta.ema(close, emaFast)
+slowEMA = ta.ema(close, emaSlow)
+
+// Manipulation Candle Detection (Outside Bar)
+// Low < prev Low AND High > prev High
+isOutside = (low < low[1]) and (high > high[1])
+isGreen   = close > open
+isRed     = close < open
+
+bullSetup = isOutside and isGreen and (fastEMA > slowEMA)
+bearSetup = isOutside and isRed and (fastEMA < slowEMA)
+
+var float pendingEntry = na
+var float pendingSL    = na
+var float pendingTP    = na
+var int   setupBar     = 0
+var bool  isPending    = false
+var bool  isPendingLong= false
+
+// When manipulation setup forms on daily close:
+if (bullSetup and strategy.position_size == 0)
+    pendingEntry  := (high + low) / 2.0 // 50% limit retracement
+    pendingSL     := low                // Extreme wick SL
+    pendingTP     := pendingEntry + tpRatio * (pendingEntry - pendingSL)
+    setupBar      := bar_index
+    isPending     := true
+    isPendingLong := true
+
+if (bearSetup and strategy.position_size == 0)
+    pendingEntry  := (high + low) / 2.0
+    pendingSL     := high
+    pendingTP     := pendingEntry - tpRatio * (pendingSL - pendingEntry)
+    setupBar      := bar_index
+    isPending     := true
+    isPendingLong := false
+
+// Place limit orders within 3 days
+if (isPending and strategy.position_size == 0)
+    if (bar_index - setupBar <= 3)
+        if (isPendingLong)
+            strategy.entry("Gold Long", strategy.long, limit=pendingEntry)
+            strategy.exit("Exit Long", "Gold Long", stop=pendingSL, limit=pendingTP)
+        else
+            strategy.entry("Gold Short", strategy.short, limit=pendingEntry)
+            strategy.exit("Exit Short", "Gold Short", stop=pendingSL, limit=pendingTP)
+    else
+        isPending := false
+
+if (strategy.position_size != 0)
+    isPending := false
+
+// Visuals
+plot(fastEMA, "EMA 20", color=color.blue, linewidth=2)
+plot(slowEMA, "EMA 50", color=color.orange, linewidth=2)
+plotshape(bullSetup, "Bullish Sweep", shape.triangleup, location.belowbar, color.green, size=size.small)
+plotshape(bearSetup, "Bearish Sweep", shape.triangledown, location.abovebar, color.red, size=size.small)
