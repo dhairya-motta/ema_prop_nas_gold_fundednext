@@ -22,6 +22,26 @@ Fully audited against **FundedNext Stellar 2-Step** rules and the **FundedNext P
 
 ---
 
+## 🎲 Rolling Daily Evaluations & 10,000-Path Monte Carlo Audit
+
+We conducted a dual-layer statistical validation:
+1. **Daily Rolling Evaluation Audit**: 3,006 challenges simulated assuming **1 new evaluation was purchased every single business day** from 2015 to 2026.
+2. **10,000-Path Bootstrap Monte Carlo**: Full trade sequence randomization testing worst-case clustering risk.
+
+| Metric | Daily Rolling Historical (3,006 Evals) | Monte Carlo Bootstrap (10,000 Sims) |
+| :--- | :---: | :---: |
+| **Phase 1 Pass Rate** | **82.97%** (2,494 / 3,006) | **78.39%** |
+| **Full Funded Pass Rate** | **69.33%** (2,084 / 3,006) | **63.64%** |
+| **Average Time to Pass (Calendar)** | **145.7 days** (~4.8 months) | N/A (resampled trades) |
+| **Median Time to Pass (Calendar)** | **131.0 days** (~4.3 months) | N/A (resampled trades) |
+| **Fastest 10% (10th Percentile)** | **48.0 days** (~1.6 months) | **14.0 trades** |
+| **Median Trades to Funded** | **47.0 trades** | **40.0 trades** |
+| **Funded 1-Year Survival Rate** | **100.00%** (0 blown) | **99.78%** (0.22% ruin rate) |
+
+![Monte Carlo & Rolling Eval Audit](artifacts/portfolio_monte_carlo_and_rolling_evals.png)
+
+---
+
 ## 📈 Visual Ledger & Equity Curves
 
 ### 1. FundedNext Pro Capital Scaling Trajectory
