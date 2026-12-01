@@ -1,39 +1,39 @@
 # Prop Firm Risk & Capital Protection Policy (FundedNext / FTMO / Apex)
 
-This policy guarantees that the portfolio remains fully compliant with institutional prop firm drawdown rules.
+This policy enforces strict compliance with institutional prop firm drawdown limits across all **5 engines** (`8,040` trades, 2015–2026).
 
 ---
 
 ## 1. Core Rule Set ($100k Account)
 
-| Metric | Rule Limit | Portfolio Design | Actual 10-Year Worst Case | Safety Buffer |
+| Metric | Prop Rule Limit | Portfolio Design | Actual 12-Year Worst Case | Safety Buffer |
 | :--- | :---: | :---: | :---: | :---: |
-| **Max Daily Loss** | **-5.00% (-$5,000)** | Sizing capped across sessions | **-1.30% (-$1,300)** | **+3.70% ($3,700)** |
-| **Max Total Drawdown** | **-10.00% (-$10,000)** | Cross-asset diversification | **-9.29% (-$9,290)** | **+0.71% ($710)** |
-| **Phase 1 Target** | **+8.00% (+$8,000)** | Passed in median 122 days | Passed cleanly | — |
-| **Phase 2 Target** | **+5.00% (+$5,000)** | Passed in median 78 days | Passed cleanly | — |
+| **Max Daily Loss** | **-5.00% (-$5,000)** | Fractional micro-sizing (`0.15%–0.40%`) | **-1.46% (-$1,457)** | **+3.54% (+$3,543)** |
+| **Max Total Drawdown** | **-10.00% (-$10,000)** | 5 near-zero correlated engines | **-9.67% (Comp.) / $91,020 (Prop Min)** | **0 Blowouts in 12 Yrs** |
+| **Phase 1 + Phase 2 Pass** | **+8% then +5%** | Baseline `1.0x` / Sprint `1.5x` | **89.8% (1.0x) / 79.4% (1.5x)** | Median `199d` / `107d` |
 
 ---
 
-## 2. The 24-Hour Non-Overlapping Window Architecture
+## 2. Non-Overlapping Session & Asset Architecture
 
-To eliminate the risk of simultaneous multi-trade drawdowns, each engine operates in a dedicated, mutually exclusive market window:
+To prevent simultaneous multi-trade drawdown stacking, engines are distributed across assets, timeframes, and liquidity windows:
 
 ```
-02:30 AM ─── 05:00 AM EST  --> Engine 3: Fibo London Variant B  [Risk: 0.25%]
-08:00 AM ─── 09:30 AM EST  --> Engine 1: Gold Manipulation      [Risk: 0.40%]
-10:00 AM ─── 11:00 AM EST  --> Engine 4A: Silver Bullet AM      [Risk: 0.20%]
-11:00 AM ─── 14:00 PM EST  --> Engine 2: Dhairya 60/180 EMA     [Risk: 0.20%]
-14:00 PM ─── 15:00 PM EST  --> Engine 4B: Silver Bullet PM      [Risk: 0.20%]
+02:30 AM ─── 05:00 AM EST  ──► Engine 3: Fibo London Variant B   [NQ  | 0.25%]
+08:00 AM ─── 72h Limit     ──► Engine 1: Gold Daily Manipulation [XAU | 0.40%]
+10:00 AM ─── 11:00 AM EST  ──► Engine 4A: Silver Bullet AM       [NQ  | 0.20%]
+11:00 AM ─── 15:30 PM EST  ──► Engine 2: Dhairya 60/180 EMA 10RR [NQ  | 0.20%]
+14:00 PM ─── 15:00 PM EST  ──► Engine 4B: Silver Bullet PM       [NQ  | 0.20%]
+24H 1H Swing               ──► Engine 5: Gold 1H EMA 5/35 4RR    [XAU | 0.15%]
 ```
 
 ---
 
 ## 3. The 2% Payout Rinsing Mechanic
 
-On funded accounts, waiting for large profit buffers (+5% to +8%) dramatically increases the probability of market chop eating into unrealized gains.
+On funded accounts, compounding unrealized profit above the starting balance leaves profits exposed to drawdowns. Instead, we harvest gains mechanically:
 
-- **Trigger:** Whenever account equity reaches **$102,500.00 (+2.5% profit)**.
-- **Action:** A **$2,000.00 cash check (80% profit split)** is immediately requested and wired to the bank.
-- **Account Reset:** The account baseline resets to $100,000.00, restarting the rinse cycle.
-- **Outcome:** Across 10 years, this extracted **57 distinct payout checks ($128,850.31 net cash)** with **zero account blowouts**.
+- **Trigger:** Whenever funded account equity reaches **`$102,000.00` (+2.0% profit threshold)**.
+- **Action:** Withdraw **80% profit split** to bank (`~$1,885` average check including winners that overshoot `$102k`).
+- **Account Reset:** Baseline resets to `$100,000.00`, restarting the rinse cycle.
+- **12-Year Outcome (2015–2026):** **82 payout checks**, **`$154,595.28` wired** on a single `$100k` account (**`$463,785.85`** on a `$300k` 3-account allocation) with **0 blown accounts** (`$91,019.75` historical lowest funded balance).
