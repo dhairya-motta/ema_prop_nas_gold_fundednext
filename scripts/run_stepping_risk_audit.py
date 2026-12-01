@@ -6,10 +6,10 @@ def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
     data_path = os.path.join(repo_dir, 'data', 'master_trio_core_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
-    df['entry_dt'] = pd.to_datetime(df['entry_dt']).dt.tz_localize(None)
-    df = df.sort_values('entry_dt').reset_index(drop=True)
-    df['ym'] = df['entry_dt'].dt.to_period('M')
-    yrs_span = max((df['entry_dt'].max() - df['entry_dt'].min()).days / 365.25, 1.0)
+    df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
+    df = df.sort_values('exit_dt').reset_index(drop=True)
+    df['ym'] = df['exit_dt'].dt.to_period('M')
+    yrs_span = max((df['exit_dt'].max() - df['exit_dt'].min()).days / 365.25, 1.0)
     engines = sorted(df['engine'].unique())
 
     def simulate_stepping(mode='static'):

@@ -4,30 +4,32 @@ import pandas as pd
 
 class PortfolioSimulator:
     """
-    Institutional Multi-Asset Portfolio Simulator supporting:
-    - Compounding Equity Parity (Personal Account)
-    - Daily / Monthly Risk-Adjusted Ratios (Sharpe & Sortino)
-    - Prop Firm Continuous Payout Rinsing ($100k - $300k Allocation)
+    Multi-Asset Portfolio Simulator (Clean 3-Engine Core):
+    - Realized trade-close ordering (exit_dt)
+    - Geometric Personal Compounding with Daily Sharpe & Sortino
+    - FundedNext Static Prop Simulation ($100k, $90k hard floor, 2% rinse @ $102k, 80% split,
+      and full $499 Eval P1 +8% / P2 +5% re-pass enforcement on any breach)
     """
 
     def __init__(self, trades_df, start_capital=100000.0):
         df = trades_df.copy()
         df['entry_dt'] = pd.to_datetime(df['entry_dt']).dt.tz_localize(None)
-        df['date'] = pd.to_datetime(df['date'])
-        self.trades_df = df.sort_values('entry_dt').reset_index(drop=True)
+        df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
+        df['exit_date'] = df['exit_dt'].dt.normalize()
+        self.trades_df = df.sort_values('exit_dt').reset_index(drop=True)
         self.start_capital = start_capital
         self.years_span = max(
-            (self.trades_df['date'].max() - self.trades_df['date'].min()).days / 365.25,
+            (self.trades_df['exit_date'].max() - self.trades_df['exit_date'].min()).days / 365.25,
             1.0,
         )
 
     def simulate_personal_compounding(self, friction_r=0.0):
-        """Simulates trade-by-trade geometric compounding on personal capital."""
+        """Simulates trade-by-trade geometric compounding on realized close order (exit_dt)."""
         b = self.start_capital
         pk = b
         max_dd = 0.0
         equity_series = [b]
-        times = [self.trades_df['entry_dt'].iloc[0]]
+        times = [self.trades_df['exit_dt'].iloc[0]]
 
         df_calc = self.trades_df.copy()
         trade_eq = []
@@ -37,7 +39,7 @@ class PortfolioSimulator:
             b += b * (rk * r)
             equity_series.append(b)
             trade_eq.append(b)
-            times.append(row['entry_dt'])
+            times.append(row['exit_dt'])
             if b > pk:
                 pk = b
             d = (pk - b) / pk * 100.0
@@ -45,9 +47,9 @@ class PortfolioSimulator:
                 max_dd = d
 
         df_calc['comp_eq'] = trade_eq
-        all_bdays = pd.date_range(df_calc['date'].min(), df_calc['date'].max(), freq='B')
+        all_bdays = pd.date_range(df_calc['exit_date'].min(), df_calc['exit_date'].max(), freq='B')
         daily_eq = (
-            df_calc.groupby('date')['comp_eq']
+            df_calc.groupby('exit_date')['comp_eq']
             .last()
             .reindex(all_bdays)
             .ffill()
@@ -85,31 +87,44 @@ class PortfolioSimulator:
         payout_buffer=2000.0,
         max_dd_limit=10000.0,
         split=0.80,
+        eval_fee=499.0,
         friction_r=0.0,
     ):
-        """Simulates prop firm funded account mechanics with continuous cash rinsing."""
+        """Simulates FundedNext Static rules with strict hard-breach + P1(+8%)/P2(+5%) re-pass."""
+        phase = 'FUNDED'
         b = self.start_capital
         min_bal = self.start_capital
         blown = 0
+        fees = 0.0
         cash_wired = 0.0
         checks = 0
-        years_sorted = sorted(self.trades_df['year'].unique())
+        years_sorted = sorted(self.trades_df['exit_dt'].dt.year.unique())
         yearly_cash = {int(y): 0.0 for y in years_sorted}
         yearly_checks = {int(y): 0 for y in years_sorted}
 
         for _, row in self.trades_df.iterrows():
             rk = row['risk_weight']
             r = row['r_mult'] - friction_r
-            y = int(row['year'])
+            y = int(row['exit_dt'].year)
             b += self.start_capital * (rk * r)
 
-            if b < min_bal:
+            if phase == 'FUNDED' and b < min_bal:
                 min_bal = b
+
             if b <= self.start_capital - max_dd_limit:
                 blown += 1
+                fees += eval_fee
+                phase = 'P1'
                 b = self.start_capital
+                continue
 
-            if b >= self.start_capital + payout_buffer:
+            if phase == 'P1' and b >= self.start_capital + 8000.0:
+                phase = 'P2'
+                b = self.start_capital
+            elif phase == 'P2' and b >= self.start_capital + 5000.0:
+                phase = 'FUNDED'
+                b = self.start_capital
+            elif phase == 'FUNDED' and b >= self.start_capital + payout_buffer:
                 profit = b - self.start_capital
                 cash = profit * split
                 cash_wired += cash
@@ -120,6 +135,8 @@ class PortfolioSimulator:
 
         return {
             'total_cash_wired': cash_wired,
+            'net_cash_after_fees': cash_wired - fees,
+            'total_fees': fees,
             'total_checks': checks,
             'blown_accounts': blown,
             'min_balance': min_bal,
