@@ -1,150 +1,138 @@
-# Master Quint Symphony: Institutional Multi-Asset Portfolio (2015–2026)
+# Master Trio Core: Audited Multi-Asset Portfolio (2015–Oct 2026)
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Audited Trades](https://img.shields.io/badge/audited__trades-8%2C040-green.svg)]()
-[![Portfolio Sharpe](https://img.shields.io/badge/portfolio__sharpe-1.67-brightgreen.svg)]()
-[![Prop Firm Pass Rate](https://img.shields.io/badge/prop__eval__pass__rate-89.8%25-brightgreen.svg)]()
+[![Audited Trades](https://img.shields.io/badge/audited__trades-1%2C538-green.svg)]()
+[![Portfolio Sharpe](https://img.shields.io/badge/daily__sharpe-1.37-brightgreen.svg)]()
+[![Prop Blowouts](https://img.shields.io/badge/prop__blowouts-0-success.svg)]()
 [![Daily Loss Breaches](https://img.shields.io/badge/daily__loss__breaches-0-success.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-An institutional, near-zero-correlated **5-engine** multi-asset portfolio combining **Gold (XAUUSD)** and **Nasdaq 100 (NQ)** across distinct sessions and timeframes (**2015–2026**).
+An institutional, zero-lookahead, friction-adjusted **3-engine** multi-asset portfolio combining **Gold (XAUUSD)** and **Nasdaq 100 (NQ)** continuously across **`2015-01-01` to `2026-10-02`** (`11.73` years).
 
-Engineered specifically to solve the prop firm evaluation and funded-payout bottleneck while strictly respecting **FundedNext, FTMO, Apex, and Topstep** rules (`-5%` daily loss limit, `-10%` max drawdown).
+This repository documents **verified real-world results** — explicitly including the full 2015–2026 audit that uncovered and **permanently discarded** high-frequency intraday NQ strategies (`Fibo London` and `Silver Bullet`) once intra-bar lookahead and native execution friction were strictly enforced.
 
 ---
 
-## 1. Executive Summary (12-Year Continuous Ledger: 2015–2026)
+## 1. Executive Summary (`2015-01-01` to `2026-10-02`)
 
 | Dimension | Personal Account (`$100k` Compounding) | Single `$100k` Prop Firm Account | Max `$300k` Prop Firm Allocation |
 | :--- | :---: | :---: | :---: |
 | **Capital at Risk** | `$100,000` cash | `$499` challenge fee | `$1,497` challenge fees |
-| **12-Year Net Cash / Profit** | **`+$547,883.20`** net profit (`+547.9%`) | **`$154,595.28`** wired to bank | **`$463,785.85`** wired to bank |
-| **Ending Equity / Payouts** | **`$647,883.20`** ending equity | **`82` Payout Checks** | **`246` Payout Checks** |
-| **Annualized CAGR / Avg Cash** | **`16.85%` CAGR** | **`$12,882.94 / year`** | **`$38,648.82 / year`** |
-| **Portfolio Daily Sharpe / Sortino** | **`1.67` Sharpe / `1.88` Sortino** | **`1.69`** (Fixed-Risk Daily Sharpe) | **`1.69`** (Fixed-Risk Daily Sharpe) |
-| **Historical Max Drawdown** | **`9.67%`** (Single-digit 12-yr peak DD) | **`$91,019.75`** min balance (**0 blowouts**) | **0 blowouts** |
-| **Calmar Ratio** | **`1.74`** | — | — |
-| **Worst Single-Day Loss** | **`-1.46%` (`-$1,457`)** | **`-1.46%`** (Safe vs `-5%` limit) | **`-1.46%`** (Safe vs `-5%` limit) |
-| **Prop Eval Pass Rate (MC 1,000)** | — | **`89.8%`** (1.0x) / **`79.4%`** (1.5x) | **`89.8%`** (1.0x) / **`79.4%`** (1.5x) |
+| **Net Cash / Profit (`11.73` Yrs)** | **`+$142,722.62`** net profit (`+142.7%`) | **`$74,197.69`** wired to bank | **`$222,593.08`** wired to bank |
+| **Ending Equity / Payouts** | **`$242,722.62`** ending equity | **`39` Payout Checks** | **`117` Payout Checks** |
+| **Annualized CAGR / Avg Cash** | **`7.85%` CAGR** | **`$6,183.14 / year`** | **`$18,549.42 / year`** |
+| **Daily Sharpe / Sortino** | **`1.37` Sharpe / `1.90` Sortino** | **`1.40`** (Fixed-Risk Daily Sharpe) | **`1.40`** (Fixed-Risk Daily Sharpe) |
+| **Historical Max Drawdown** | **`9.62%`** (Single-digit peak DD) | **`$91,766.55`** min balance (**`0` blowouts**) | **`0` blowouts** |
+| **Calmar Ratio** | **`0.82`** | — | — |
+| **Worst Single-Day Loss** | **`-0.83%` (`-$825.13`)** | **`-0.83%`** (vs `-5.00%` daily limit) | **`-0.83%`** (vs `-5.00%` daily limit) |
+| **Prop Eval Pass Rate (`1,000` MC)** | — | **`99.1%`** (`1.0x`) / **`94.9%`** (`1.5x`) | **`99.1%`** (`1.0x`) / **`94.9%`** (`1.5x`) |
+
+> *Alternative Higher-Risk Sizing (`0.40% / 0.20% / 0.15%`):* Compounds `$100k → $287,572.98` (`9.42%` CAGR, `1.32` Sharpe, `11.11%` Max DD) and extracts `$95,242.30` across `47` checks (`$285,726.91` on `$300k`), hitting `1` `$10k` DD breach (`$89,805.21` min balance) in 12 years. The **`0.35% / 0.15% / 0.15%`** core strictly keeps max DD under `10%` with **`0` blowouts**.
 
 ![Master 12-Year Equity Curve](artifacts/master_12year_portfolio_equity_curve_2015_2026.png)
 
 ---
 
-## 2. Portfolio Architecture & Engine Specifications (All 5 Engines)
+## 2. Portfolio Engine Specifications & Audit Transparency
 
-The portfolio blends **5 uncorrelated engines** across non-overlapping liquidity windows and distinct payoff profiles ("barbell" geometry: steady `1:1–1:2` cash-flow anchors paired with asymmetric `4R–10R` trend runners):
+### Active Surviving Engines (`1,538` Trades, `2015–Oct 2026`)
 
-```
-02:30 AM ─── 05:00 AM EST ──► Engine 3: Fibo London (Variant B)       [NQ  | 0.25% Risk | 34.6% WR | +155.0 R]
-                                 │
-08:00 AM ─── 72h Limit    ──► Engine 1: Gold Daily Manipulation       [XAU | 0.40% Risk | 44.5% WR |  +76.1 R]
-                                 │
-10:00 AM ─── 11:00 AM EST ──► Engine 4A: Silver Bullet AM (ATR > 100) [NQ  | 0.20% Risk | 52.8% WR | +143.9 R]
-                                 │
-11:00 AM ─── 15:30 PM EST ──► Engine 2: Dhairya 60/180 EMA (10RR)*    [NQ  | 0.20% Risk | 15.6% WR | +355.2 R]
-                                 │
-14:00 PM ─── 15:00 PM EST ──► Engine 4B: Silver Bullet PM (ATR > 100) [NQ  | 0.20% Risk | Combined above   ]
-                                 │
-24H Continuous 1H Swing   ──► Engine 5: Gold 1H EMA 5/35 (4RR)        [XAU | 0.15% Risk | 24.4% WR | +141.8 R]
-```
+| Engine | Instrument | Timeframe / Mechanics | Target R:R | Win Rate | Total R | PF | t-stat (`p-val`) | `2025–26` OOS | Risk / Trade (`$100k`) |
+| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Engine 1: Gold Manipulation** | XAUUSD | Daily outside bar + 20/50 EMA filter; 50% midpoint 15m limit fill (`72h`) | **`1:1.97 R`** | `44.0%` | **`+71.9 R`** | **`1.55`** | `+3.18` (`0.0008`) | `26` tr (**`+18.5 R`**) | **`0.35% ($350)`** |
+| **Engine 2: Dhairya 60/180 EMA** | NQ | 15m 24h continuous Long-Only `60/180` crossover; `2×ATR` SL; `0.50 pt` friction | **`1:10.0 R`** | `13.3%` | **`+286.2 R`** | **`1.46`** | `+2.90` (`0.0019`) | `106` tr (**`+32.2 R`**) | **`0.15% ($150)`** |
+| **Engine 3: Gold 1H EMA 5/35** | XAUUSD | 1H 24h continuous Long-Only `5/35` crossover; 5-bar swing SL (min `$2`); `$0.30/oz` friction | **`1:4.0 R`** | `24.7%` | **`+148.9 R`** | **`1.33`** | `+2.79` (`0.0027`) | `96` tr (**`+49.1 R`**) | **`0.15% ($150)`** |
 
-### Engine Specifications
+Every surviving engine is **statistically significant (`t >= +2.79`, `p <= 0.0027`)**, includes explicit native spread/commission deductions, and remained **solidly profitable in 2025–2026** (`+99.8 R` combined across `228` trades).
 
-| Engine | Instrument | Timeframe / Session (EST) | Setup Concept | Target R:R | Win Rate | Profit Factor | Trade Sharpe | Risk / Trade (`$100k`) |
-| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Engine 1: Gold Manipulation** | XAUUSD | Daily / 15m Fill (`72h`) | Daily Outside Manipulation Bar 50% Midpoint Limit + 20/50 EMA Filter | **`1:1.97 R`** | `44.5%` | **`1.58`** | `0.97` | **`0.40% ($400)`** |
-| **Engine 2: Dhairya 60/180 EMA** | NQ | 15m 24h (`11:00–15:30` prime)* | 15m `EMA 60/180` Long Crossover Trend Runner (`2×ATR` SL) | **`1:10.0 R`** | `15.6%` (`2015–24`) | **`1.73`** (`2015–24`) | `1.19` | **`0.20% ($200)`** |
-| **Engine 3: Fibo London Variant B** | NQ | 1m (`02:30 – 05:00 AM`) | Pre-London Impulse (`01:10–02:22`) into `23.6%–40%` Fib (`33%` Limit) | **`1:2.0 R`** | `34.6%` | **`1.06`** | `0.50` | **`0.25% ($250)`** |
-| **Engine 4: Silver Bullet (AM+PM)** | NQ | 1m (`10:00` & `14:00`) | Session Sweep Mean-Reversion (`Daily ATR > 100` Filter) | **`1:1.0 R`** | `52.8%` | **`1.12`** | `0.84` | **`0.20% ($200)`** |
-| **Engine 5: Gold 1H EMA 5/35** | XAUUSD | 1H 24h Continuous | `1h EMA 5/35` Long Crossover (`5-bar Swing Low` SL, min `$2/oz`) | **`1:4.0 R`** | `24.4%` | **`1.31`** | `0.76` | **`0.15% ($150)`** |
+### Permanently Discarded Engines (Why They Failed Consistent Audit)
 
-> **Note on Discarded Strategies:** During research, we audited **Fibo 50-pt NY Open (`09:30 AM EST`)**. It suffered severe opening whipsaw (`-123.4 R` net loss, `21.5%` win rate) and was **permanently discarded**. Only **Fibo London Variant B (`+155.0 R`)** is utilized.
->
-> *\*Code & Data Alignment Note:* Engine 2 (`export_exact_dhairya_10rr.py`) trades 15m 24h continuous bars long-only across `2015–2024` (`540` trades). See **Section 9 (Data Scope & Overfitting Audit)** for exact details on `2025–2026` coverage.
+When all strategies were re-run on unified 2015–Oct 2026 1m NQ data (`nq_20y.csv` + `nq_2026.csv`) with zero intra-bar lookahead and real per-trade friction (`master_quint_portfolio_trades_2015_2026.parquet`, `9,401` trades total), two previously included NQ intraday engines failed outright:
 
-### Cross-Engine Daily Correlation Matrix (`2015–2024`)
+| Discarded Strategy | Prior Claimed Edge | Root Cause Exposed in Consistent Re-Audit | Real `2015–2026` Result |
+| :--- | :---: | :--- | :---: |
+| **Fibo 50-pt NY Open (`09:30 EST`)** | Discarded earlier | Severe market-open whipsaw | **`-123.4 R`** (`21.5%` WR) |
+| **Fibo London Variant B (`02:30 EST`)** | `+155.0 R` (at `0` friction) | Gross edge (`+0.027 R/tr` in `15–24`, `-11 R` in `25–26`) is wiped out by even `0.25–0.50 pt` NQ friction | **`-458.9 R`** (`4,585` tr, `PF 0.86`, `t = -4.75`) |
+| **Silver Bullet AM+PM (`10:00` / `14:00`)** | `+143.9 R` (buggy bar `i` eval) | Same-bar evaluation created `98` fake `100% WR` instant wins (`+98 R` lookahead) + `0.75 pt` friction wasn't applied | **`-278.3 R`** (`3,278` tr, `PF 0.84`, `t = -4.87`) |
 
-Every pairwise daily PnL correlation sits near **`0.00` (`-0.039` to `+0.059`)**, which is why five individual engines (`0.50–1.08` trade Sharpe) combine into a **`1.67` Portfolio Daily Sharpe**:
+Running all 5 together after fixing those bugs results in **`$50,489` ending equity (`-5.65%` CAGR, `62.3%` max DD, `-0.49` Sharpe, `13` blown prop accounts)** — confirming why stripping out negative-expectancy noise engines is essential.
 
-| Engine | Dhairya 60/180 EMA | Fibo London B | Gold 1H EMA 5/35 | Gold Manipulation | Silver Bullet (AM+PM) |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Dhairya 60/180 EMA** | `1.000` | `-0.039` | `+0.059` | `+0.003` | `-0.027` |
-| **Fibo London B** | `-0.039` | `1.000` | `+0.009` | `+0.012` | `-0.017` |
-| **Gold 1H EMA 5/35** | `+0.059` | `+0.009` | `1.000` | `-0.005` | `+0.029` |
-| **Gold Manipulation** | `+0.003` | `+0.012` | `-0.005` | `1.000` | `-0.007` |
-| **Silver Bullet (AM+PM)** | `-0.027` | `-0.017` | `+0.029` | `-0.007` | `1.000` |
+### Clean 3-Engine Daily Cross-Correlation (`2015–Oct 2026`)
+
+| Engine | Dhairya 60/180 EMA 10RR | Gold 1H EMA 5/35 4RR | Gold Manipulation |
+| :--- | :---: | :---: | :---: |
+| **Dhairya 60/180 EMA 10RR** | `1.000` | `+0.038` | `+0.010` |
+| **Gold 1H EMA 5/35 4RR** | `+0.038` | `1.000` | `-0.014` |
+| **Gold Manipulation** | `+0.010` | `-0.014` | `1.000` |
 
 ![Strategy Cross-Correlation Matrix](artifacts/strategy_cross_correlation_matrix.png)
 
 ---
 
-## 3. Dimension 1: Personal Account (`$100k` Compounding, 2015–2026)
+## 3. Dimension 1: Personal Account (`$100k` Compounding, `2015–Oct 2026`)
 
-Compounding profits trade by trade across all **`8,040` audited trades**:
+Compounding profits across all **`1,538` audited trades**:
 - **Starting Capital (Jan 2015):** `$100,000.00`
-- **Ending Balance (Nov 2026):** **`$647,883.20`** (`+$547,883.20` / **`+547.9%` net ROI**)
-- **12-Year Annualized CAGR:** **`16.85%` per year**
-- **12-Year Max Drawdown:** **`9.67%`** (Single-digit peak drawdown across 12 years)
-- **Portfolio Sharpe / Sortino / Calmar:** **`1.67`** Daily Sharpe | **`1.88`** Sortino | **`1.74`** Calmar
+- **Ending Balance (Oct 2026):** **`$242,722.62`** (`+$142,722.62` / **`+142.7%` net ROI**)
+- **Annualized CAGR (`11.73` Yrs):** **`7.85%` per year**
+- **Max Drawdown:** **`9.62%`**
+- **Daily Sharpe / Sortino / Calmar:** **`1.37` Sharpe** | **`1.90` Sortino** | **`0.82` Calmar**
 
-### Year-by-Year Personal Account Progression (`2015–2026`)
+### Year-by-Year Personal Account Progression (`2015–Oct 2026`)
 
 | Year | Starting Capital | Ending Capital | Annual Net Profit | Annual Return (%) | Year Max Drawdown | Audited Trades |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **2015** | `$100,000.00` | `$106,351.49` | `+$6,351.49` | `+6.35%` | `-6.81%` | `554` |
-| **2016** | `$106,351.49` | `$125,270.15` | `+$18,918.66` | `+17.79%` | `-6.20%` | `587` |
-| **2017** | `$125,270.15` | `$146,114.98` | `+$20,844.83` | `+16.64%` | `-6.65%` | `514` |
-| **2018** | `$146,114.98` | `$174,166.45` | `+$28,051.48` | `+19.20%` | `-7.32%` | `758` |
-| **2019** | `$174,166.45` | `$206,606.72` | `+$32,440.27` | `+18.63%` | `-6.28%` | `701` |
-| **2020** | `$206,606.72` | `$287,217.34` | `+$80,610.62` | `+39.02%` | `-3.31%` | `924` |
-| **2021** | `$287,217.34` | `$355,645.07` | `+$68,427.73` | `+23.82%` | `-6.60%` | `975` |
-| **2022** | `$355,645.07` | `$364,708.66` | `+$9,063.59` | `+2.55%` | **`-9.67%` (12-Yr Peak)** | `966` |
-| **2023** | `$364,708.66` | `$414,352.97` | `+$49,644.31` | `+13.61%` | `-9.52%` | `779` |
-| **2024** | `$414,352.97` | `$544,523.47` | `+$130,170.50` | `+31.42%` | `-6.07%` | `955` |
-| **2025*** | `$544,523.47` | `$610,844.65` | **`+$66,321.18`** | `+12.18%` | `-1.89%` | `178` |
-| **2026*** | `$610,844.65` | **`$647,883.20`** | **`+$37,038.55`** | `+6.06%` | `-2.61%` | `149` |
+| **2015** | `$100,000.00` | `$105,984.61` | `+$5,984.61` | `+5.98%` | `-3.00%` | `125` |
+| **2016** | `$105,984.61` | `$111,730.66` | `+$5,746.05` | `+5.42%` | `-5.94%` | `135` |
+| **2017** | `$111,730.66` | `$118,303.85` | `+$6,573.19` | `+5.88%` | `-5.11%` | `119` |
+| **2018** | `$118,303.85` | `$131,259.92` | `+$12,956.08` | `+10.95%` | `-4.47%` | `125` |
+| **2019** | `$131,259.92` | `$139,265.20` | `+$8,005.28` | `+6.10%` | `-2.54%` | `122` |
+| **2020** | `$139,265.20` | `$158,928.67` | `+$19,663.47` | `+14.12%` | `-2.26%` | `114` |
+| **2021** | `$158,928.67` | `$159,770.26` | `+$841.59` | `+0.53%` | `-6.33%` | `144` |
+| **2022** | `$159,770.26` | `$156,900.63` | `-$2,869.63` | `-1.80%` | `-8.09%` | `138` |
+| **2023** | `$156,900.63` | `$168,581.76` | `+$11,681.13` | `+7.44%` | `-3.15%` | `139` |
+| **2024** | `$168,581.76` | `$201,883.00` | `+$33,301.23` | `+19.75%` | `-3.31%` | `149` |
+| **2025** | `$201,883.00` | `$231,966.06` | **`+$30,083.07`** | `+14.90%` | `-1.30%` | `128` |
+| **2026 (thru Oct 2)** | `$231,966.06` | **`$242,722.62`** | **`+$10,756.56`** | `+4.64%` | `-2.39%` | `100` |
 
 ---
 
-## 4. Stepping Risk Method: Dynamic Sizing Audit (`8,040` Trades)
+## 4. Stepping Risk Method: Dynamic Sizing Audit (`1,538` Trades)
 
-Tested on `Fibo London` and `Silver Bullet` (`python scripts/run_stepping_risk_audit.py`):
+Tested on monthly per-engine momentum (`python scripts/run_stepping_risk_audit.py`):
 
-| Sizing Model | Description | Final Balance | 12-Yr CAGR | Max Drawdown | Calmar Ratio |
+| Sizing Model | Description | Final Balance | CAGR | Max Drawdown | Calmar Ratio |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **Model 1: Static Optimal** | Constant base weights | **`$647,883`** | `16.85%` | **`9.67%`** | **`1.74` (Best Calmar)** |
-| **Model 2: Two-Way Stepping** | `1.5x` on `+2R` month, `0.5x` on `-2R` month | `$623,085` | `16.47%` | `11.93%` | `1.38` |
-| **Model 3: Aggressive Pyramiding** | Base risk in DD; step UP to `1.6x` after `+2R` month | **`$755,973`** | **`18.36%`** | `12.08%` | `1.52` (`+$108k` Extra) |
+| **Model 1: Static Base** | Constant weights (`0.35% / 0.15% / 0.15%`) | `$242,723` | `7.85%` | `9.62%` | `0.82` |
+| **Model 2: Two-Way Stepping** | `1.5x` on `+2R` month, `0.5x` on `-2R` month | `$224,917` | `7.15%` | **`7.96%`** | `0.90` |
+| **Model 3: Pyramiding** | Base risk in DD; step UP to `1.5x` after `+2R` month | **`$257,148`** | **`8.38%`** | `8.84%` | **`0.95`** |
 
 ---
 
 ## 5. Dimension 2: Prop Firm Account (`$100k` & `$300k` Allocation)
 
-Funded accounts harvest gains via **2% Continuous Rinsing**: whenever account equity reaches **`$102,000` (+2.0% threshold)**, **80% of profits** (`~$1,885` avg check) are wired out and equity resets to `$100,000`.
+Funded accounts harvest gains via **2% Continuous Rinsing**: whenever account equity reaches **`$102,000` (+2.0% threshold)**, **80% of profits** (`$1,902.50` avg check) are wired out and equity resets to `$100,000`.
 
-![Quint Portfolio Master Dashboard](artifacts/quint_portfolio_personal_and_propfirm_master.png)
-
-### Year-by-Year Payout Ledger (`2015–2026`)
+### Year-by-Year Payout Ledger (`2015–Oct 2026`)
 
 | Year | Payout Checks | Net Cash Wired (`$100k` Account) | Net Cash Wired (`$300k` Allocation) |
 | :---: | :---: | :---: | :---: |
-| **2015** | `3` | `$5,365.71` | `$16,097.12` |
-| **2016** | `8` | `$15,485.04` | `$46,455.12` |
-| **2017** | `8` | `$15,160.30` | `$45,480.89` |
-| **2018** | `5` | `$9,876.37` | `$29,629.10` |
-| **2019** | `6` | `$13,688.14` | `$41,064.43` |
-| **2020** | **`16`** | **`$27,920.85`** | **`$83,762.55`** |
-| **2021** | `9` | `$15,962.68` | `$47,888.03` |
-| **2022** | `5` | `$9,199.36` | `$27,598.09` |
-| **2023** | `3` | `$5,443.37` | `$16,330.12` |
-| **2024** | `13` | `$23,924.33` | `$71,772.99` |
-| **2025*** | **`4`** | **`$7,048.17`** | **`$21,144.51`** |
-| **2026 (thru Nov)*** | **`2`** | **`$5,520.97`** | **`$16,562.90`** |
-| **12-Year Total** | **`82` Checks** | **`$154,595.28`** | **`$463,785.85`** |
+| **2015** | `2` | `$4,404.35` | `$13,213.04` |
+| **2016** | `4` | `$7,009.83` | `$21,029.48` |
+| **2017** | `1` | `$1,855.83` | `$5,567.49` |
+| **2018** | `4` | `$7,913.58` | `$23,740.75` |
+| **2019** | `3` | `$6,025.10` | `$18,075.29` |
+| **2020** | `5` | `$9,522.94` | `$28,568.82` |
+| **2021** | `3` | `$5,362.01` | `$16,086.04` |
+| **2022** | `0` | `$0.00` | `$0.00` |
+| **2023** | `1` | `$1,767.88` | `$5,303.65` |
+| **2024** | **`8`** | **`$14,801.20`** | **`$44,403.61`** |
+| **2025** | **`5`** | **`$8,895.60`** | **`$26,686.81`** |
+| **2026 (thru Oct 2)** | **`3`** | **`$6,639.37`** | **`$19,918.11`** |
+| **Total (`11.73` Yrs)** | **`39` Checks** | **`$74,197.69`** | **`$222,593.08`** |
 
-- **2025–2026 Combined:** **`6` payout checks** | **`+$12,569.14`** (`$100k`) / **`+$37,707.41`** (`$300k` allocation).
-- **12-Year Blowouts:** **`0`** (Lowest funded balance in 12 years was `$91,019.75` vs `$90,000` breach level).
+- **2025–2026 Combined:** **`8` checks** | **`+$15,534.97`** (`$100k`) / **`+$46,604.92`** (`$300k`).
+- **Blown Accounts:** **`0`** (Lowest funded balance across `11.73` years was `$91,766.55` vs `$90,000` breach level).
 
 ---
 
@@ -154,51 +142,44 @@ Simulated across Phase 1 (`+8%` target) and Phase 2 (`+5%` target) with `-10%` m
 
 | Metric / Percentile | Baseline (`1.0x` Risk) | Sprint Mode (`1.5x` Risk) | Hyper Sprint (`2.0x` Risk) |
 | :--- | :---: | :---: | :---: |
-| **Pass Rate to Funded** | **`89.8%`** | **`79.4%`** | **`69.4%`** |
-| **10th Percentile (Fastest 10%)** | `86` calendar days (`~2.9 mo`) | `48` calendar days (`~1.6 mo`) | `28` calendar days (`~0.9 mo`) |
-| **50th Percentile (Median)** | **`199` calendar days (`~6.6 mo`)** | **`107` calendar days (`~3.6 mo`)** | **`66` calendar days (`~2.2 mo`)** |
-| **90th Percentile (Conservative)** | `395` calendar days (`~13.2 mo`) | `223` calendar days (`~7.4 mo`) | `140` calendar days (`~4.7 mo`) |
+| **Pass Rate to Funded** | **`99.1%`** | **`94.9%`** | **`86.7%`** |
+| **10th Percentile (Fastest 10%)** | `293` calendar days (`~9.8 mo`) | `167` calendar days (`~5.6 mo`) | `106` calendar days (`~3.5 mo`) |
+| **50th Percentile (Median)** | `568` calendar days (`~18.9 mo`) | `359` calendar days (`~12.0 mo`) | `251` calendar days (`~8.4 mo`) |
+| **90th Percentile (Conservative)** | `1,020` calendar days (`~34.0 mo`) | `725` calendar days (`~24.2 mo`) | `517` calendar days (`~17.2 mo`) |
+
+> *Honest Tradeoff:* Removing the high-frequency noise engines drops trade count from `8,040` to `1,538` trades (~`131/year`). Pass probability rises to `99.1%`, while calendar pass duration is much slower because the portfolio only takes `~2.65` high-conviction trades per week.
 
 ---
 
 ## 7. Trade Frequency & Drawdown Armor
 
-Across **`2,847` active trading days** (`8,040` trades, 2015–2026):
-- **Trades per Active Day:** Mean **`2.82`** | Median **`3.0`** | Max single day **`7`**
-- **Trades per Active Week:** Mean **`13.0`** | Max **`25`**
-- **Trades per Active Month:** Mean **`56.2`** | Max **`93`**
-- **Worst Single-Day Loss:** **`-1.46%` (`-$1,457.08`)** | **99th Percentile Day:** **`-1.05%`** (vs `-5.00%` prop daily limit)
+Across **`1,276` active trading days** (`1,538` trades, `2015–Oct 2026`):
+- **Trades per Active Day:** Mean **`1.21`** | Max single day **`4`**
+- **Trades per Active Week:** Mean **`2.65`** | Max **`7`**
+- **Trades per Active Month:** Mean **`10.8`** | Max **`19`** (~`131` trades/year)
+- **Worst Single-Day Loss:** **`-0.83%` (`-$825.13`)** | **99th Percentile Day:** **`-0.51%`** (vs `-5.00%` daily limit)
 
 ---
 
-## 8. Institutional Friction Sensitivity Matrix (`8,040` Trades)
+## 8. Extra Friction Stress Test (`1,538` Trades)
 
-In addition to native per-trade friction (`0.50` NQ pts on Engine 2, `$0.30/oz` on Engine 5, `1.97R` net on Engine 1), we stressed every trade with extra slippage (`python scripts/run_friction_stress_test.py`):
+On top of native deductions (`1.97R` net on Engine 1, `0.50` NQ pts on Engine 2, `$0.30/oz` on Engine 3), we stripped an *additional* `0.00 R` to `0.08 R` per trade (`python scripts/run_friction_stress_test.py`):
 
-| Extra Friction / Trade | Personal `$100k` Final | 12-Yr CAGR | Max DD | Prop Cash Wired (`$100k`) | Checks | Blowouts |
+| Extra Friction / Trade | Personal `$100k` Final | CAGR | Max DD | Prop Cash Wired (`$100k`) | Checks | Blowouts |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline (`0.00 R` extra)** | **`$647,883`** | **`16.85%`** | **`9.67%`** | **`$154,595`** | **`82`** | **`0`** |
-| **`+0.02 R` (`+$4.80/tr`)** | `$450,018` | `13.35%` | `12.03%` | `$141,921` | `74` | `2` |
-| **`+0.04 R` (`+$9.60/tr`)** | `$312,576` | `9.96%` | `16.17%` | `$121,010` | `64` | `3` |
-| **`+0.06 R` (`+$14.40/tr`)** | `$217,107` | `6.67%` | `20.12%` | `$92,256` | `49` | `3` |
-| **`+0.08 R` (`+$19.20/tr`)** | `$150,794` | `3.48%` | `23.88%` | `$79,813` | `42` | `5` |
+| **Baseline (`0.00 R` extra)** | **`$242,723`** | **`7.85%`** | **`9.62%`** | **`$74,198`** | **`39`** | **`0`** |
+| **`+0.02 R` (`+$4.80/tr`)** | `$229,626` | `7.34%` | `10.27%` | `$68,619` | `34` | `0` |
+| **`+0.04 R` (`+$9.60/tr`)** | `$217,236` | `6.84%` | `10.92%` | `$72,427` | `37` | `1` |
+| **`+0.06 R` (`+$14.40/tr`)** | `$205,514` | `6.33%` | `11.57%` | `$67,956` | `35` | `1` |
+| **`+0.08 R` (`+$19.20/tr`)** | `$194,425` | `5.83%` | `12.21%` | `$63,602` | `33` | `1` |
 
 ---
 
-## 9. Overfitting, Statistical & Data Scope Audit
+## 9. Overfitting & Structural Risk Notes
 
-Transparency first — here is the full empirical audit of where the edge is statistically robust vs where caveats exist:
-
-1. **Statistical Significance (2015–2024 Single-Engine t-Tests):**
-   - `Dhairya 60/180 EMA`: `t = 3.81` (`p = 0.000079`) — all 10 surrounding NQ EMA pairs (`40/150` through `70/200`) remain strongly profitable (`PF 1.87–2.20`, 2015–2026), confirming a wide plateau. However, on pure 2025–2026 RTH NQ data (`37` trades), `60/180 @ 10RR` had `-5.1 R` (`PF 0.85`), reflecting normal variance for a long-only 10R tail strategy during choppy markets.
-   - `Silver Bullet (AM+PM)`: `t = 2.91` (`p = 0.0018`) — consistent in IS (`PF 1.17`) and OOS (`PF 1.10`); note that `Daily ATR > 100 pts` is an absolute point threshold rather than percentage ATR.
-   - `Gold Manipulation`: `t = 2.52` (`p = 0.0063`) — smaller sample (`236` trades), surging to `PF 3.04` (`+22.7 R`) in 2025–2026 (`28` trades).
-   - `Gold 1H EMA 5/35 @ 4.0RR`: `t = 2.06` (`p = 0.0198`) — selected as #1 out of a `4,459`-combination grid (`15.9%` of grid cells were profitable in both IS and OOS). Mitigated by a solid neighbor plateau (`Slow 25–45 @ 4R` all yield `PF 1.18–1.31` in both IS and OOS) and strong unseen **2025–2026 OOS** performance (`+42.0 R`, `PF 1.57`, `Sharpe 1.29`, `103` trades).
-   - `Fibo London Variant B`: `t = 1.72` (`p = 0.0425`) — razor-thin `+0.039 R/trade` expectancy (`PF 1.06` across `3,973` trades), making it the most sensitive engine to execution slippage.
-
-2. **Secular Long-Only Tailwind:** Both EMA engines (`Engine 2` and `Engine 5`) are **Long-Only** trend followers tested over a historic 2015–2026 bull run in both NQ and Gold.
-
-3. **2025–2026 Dataset Composition (`*`):** In `data/master_quint_portfolio_trades_2015_2026.parquet`, `Fibo London` and `Silver Bullet` currently cover `2015–2024`, while `2025–2026` (`327` trades) combines live-extended `Gold Manipulation` (`28` trades), `Gold 1H EMA 5/35` (`103` trades), and NQ `20/40 EMA` proxy rows (`196` trades).
+1. **Gold 1H EMA `5/35 @ 4.0RR` Selection Bias:** Selected as #1 out of a `4,459`-model grid (`15.9%` profitable in both IS and OOS). Mitigated by a genuine neighbor plateau (`Slow 25–45 @ 4R` all yield `PF 1.18–1.31` in both IS and OOS) and strong unseen 2025–2026 performance (`96` trades, `+49.1 R`).
+2. **Dhairya NQ `60/180 EMA @ 10RR` Robustness:** All 10 neighboring NQ EMA pairs (`40/150` through `70/200`) remained strongly profitable across 2015–2026. On unified 24h 15m data, `60/180` added `+32.2 R` in 2025–2026 (`106` trades).
+3. **Secular Long-Only Tailwind:** Engines 2 and 3 are **Long-Only** trend systems tested across a historic multi-year uptrend in both NQ and Gold (`2015–2026`); multi-year sideways/bear regimes (like `2022`: `-1.80%` return, `0` prop checks) are the expected flat/drawdown periods.
 
 ![Gold EMA Heatmap Matrix](artifacts/gold_ema_rr_master_heatmap_matrix.png)
 ![Gold 1H Overfitting Validation Audit](artifacts/gold_top1_overfitting_validation_audit.png)
@@ -208,23 +189,13 @@ Transparency first — here is the full empirical audit of where the edge is sta
 ## 10. Quickstart & Verification
 
 ```bash
-# Clone the repository
 git clone https://github.com/dhairya-motta/ema_prop_nas_gold_fundednext.git
 cd ema_prop_nas_gold_fundednext
-
-# Install dependencies
 pip install -r requirements.txt
 
-# Run the full 12-year compounding, Sharpe & payout ledger
 python scripts/run_full_portfolio_audit.py
-
-# Run the 1,000-run Monte Carlo evaluation pass simulation
 python scripts/run_monte_carlo_evals.py
-
-# Run the institutional friction sensitivity stress test
 python scripts/run_friction_stress_test.py
-
-# Run the stepping risk / pyramiding comparison
 python scripts/run_stepping_risk_audit.py
 ```
 
@@ -236,36 +207,29 @@ python scripts/run_stepping_risk_audit.py
 ema_prop_nas_gold_fundednext/
 ├── artifacts/
 │   ├── master_12year_portfolio_equity_curve_2015_2026.png
-│   ├── quint_portfolio_personal_and_propfirm_master.png
 │   ├── strategy_cross_correlation_matrix.png
 │   ├── gold_ema_rr_master_heatmap_matrix.png
-│   ├── gold_top1_overfitting_validation_audit.png
-│   ├── master_quad_symphony_audit_artifact.png
-│   ├── personal_100k_master_equity_curve.png
-│   ├── propfirm_master_quad_performance_dashboard.png
-│   ├── portfolio_new_strategies_synergy_audit.png
-│   └── eval_risk_scaling_frontier.png
+│   └── gold_top1_overfitting_validation_audit.png
 ├── data/
-│   ├── master_quint_portfolio_trades_2015_2026.parquet   # 8,040 audited trades (2015-2026)
-│   ├── master_quint_portfolio_trades_2015_2024.parquet   # 7,713 audited trades (2015-2024)
-│   └── master_quad_portfolio_trades_2015_2024.parquet    # 7,189 trades (4-engine baseline)
+│   ├── master_trio_core_trades_2015_2026.parquet         # 1,538 clean zero-lookahead trades (Active Core)
+│   └── master_quint_portfolio_trades_2015_2026.parquet   # 9,401 unified corrected trades (Audit Archive)
 ├── docs/
-│   ├── STRATEGY_RULES.md                                 # Exact rules for all 5 engines
+│   ├── STRATEGY_RULES.md                                 # Active 3 engines + discarded audit proof
 │   ├── PROP_FIRM_POLICY.md                               # FundedNext / FTMO rule enforcement
 │   └── FRICTION_AND_COMMISSIONS.md                       # Spread & slippage sensitivity matrix
 ├── scripts/
-│   ├── run_full_portfolio_audit.py                       # 12-year compounding, Sharpe & payout ledger
+│   ├── run_full_portfolio_audit.py                       # 11.73-year compounding, Sharpe & payout ledger
 │   ├── run_monte_carlo_evals.py                          # 1,000-run Monte Carlo evaluation pass times
 │   ├── run_friction_stress_test.py                       # Friction sensitivity audit
 │   └── run_stepping_risk_audit.py                        # Stepping risk / pyramiding comparison
 ├── src/
-│   ├── portfolio_simulator.py                            # Core institutional simulation engine
-│   └── engines/                                          # All 5 engine parameter modules
+│   ├── portfolio_simulator.py                            # Core simulation engine
+│   └── engines/
 │       ├── gold_manipulation.py
 │       ├── dhairya_ema_10rr.py
-│       ├── fibo_london_variant_b.py
-│       ├── silver_bullet_atr.py
-│       └── gold_1h_ema.py
+│       ├── gold_1h_ema.py
+│       ├── fibo_london_variant_b.py                      # Archived/Discarded
+│       └── silver_bullet_atr.py                          # Archived/Discarded
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -274,4 +238,4 @@ ema_prop_nas_gold_fundednext/
 ---
 
 ## License
-MIT License. Open for quantitative research, prop firm challenge execution, and algorithmic deployment.
+MIT License.

@@ -5,15 +5,13 @@ import numpy as np
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_quint_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_trio_core_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
     df['entry_dt'] = pd.to_datetime(df['entry_dt']).dt.tz_localize(None)
     df = df.sort_values('entry_dt').reset_index(drop=True)
 
-    # Calculate active-years calendar density from full 5-engine 2015-2024 period
-    df_full = df[df['year'] <= 2024]
-    total_cal_days = max((df_full['entry_dt'].max() - df_full['entry_dt'].min()).days, 1)
-    avg_trades_day = len(df_full) / total_cal_days
+    total_cal_days = max((df['entry_dt'].max() - df['entry_dt'].min()).days, 1)
+    avg_trades_day = len(df) / total_cal_days
 
     print(f"Running 1,000-run Monte Carlo Simulation on Evaluation Pass Times ({len(df):,} trades)...")
 

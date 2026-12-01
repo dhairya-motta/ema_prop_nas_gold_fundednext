@@ -65,8 +65,7 @@ class PortfolioSimulator:
             (daily_ret.mean() / down_std) * np.sqrt(252) if down_std > 0 else 0.0
         )
 
-        num_years = len(df_calc['year'].unique())
-        cagr = ((b / self.start_capital) ** (1.0 / max(num_years, 1)) - 1.0) * 100.0
+        cagr = ((b / self.start_capital) ** (1.0 / self.years_span) - 1.0) * 100.0
         calmar = cagr / max_dd if max_dd > 0 else 0.0
 
         return {

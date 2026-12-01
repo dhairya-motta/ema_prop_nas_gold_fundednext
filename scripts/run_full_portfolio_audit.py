@@ -7,9 +7,9 @@ from src.portfolio_simulator import PortfolioSimulator
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_quint_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_trio_core_trades_2015_2026.parquet')
 
-    print(f"Loading Master Quint Portfolio dataset from {data_path}...")
+    print(f"Loading Clean 3-Engine Core dataset from {data_path}...")
     df_trades = pd.read_parquet(data_path)
     n_years = df_trades['year'].nunique()
     print(f"Loaded {len(df_trades):,} audited trades across {df_trades['year'].min()}-{df_trades['year'].max()}.")

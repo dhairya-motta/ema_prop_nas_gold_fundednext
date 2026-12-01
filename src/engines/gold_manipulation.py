@@ -1,19 +1,19 @@
 """
-Engine 1: Gold Daily Manipulation Strategy (08:00 - 09:30 AM EST)
-- Instrument: XAUUSD (Gold)
+Engine 1: Gold Daily Manipulation Strategy (2015 - Oct 2026)
+- Instrument: XAUUSD (Gold Spot / Futures)
 - Setup: Daily Outside Manipulation Bars filtered by Daily 20/50 EMA trend.
-- Execution: Limit order at 50% midpoint of the outside candle.
-- Target R:R: 1:1.97 R (2.0R minus raw spread & commission).
-- Risk Allocation: 0.40% ($400 on $100k account).
-- Daily Cap: Maximum 1 trade per day.
+- Execution: Limit order at 50% midpoint of the outside candle (72h validity, 15m fill check).
+- Target R:R: 1:1.97 R net (2.0R minus spread & commission).
+- Risk Allocation: 0.35% ($350 on $100k account) in Zero-Blowout Core.
+- Audited 2015-2026: 234 trades, 44.0% WR, +71.9 R, PF 1.55 (t = +3.18).
 """
 
 def get_gold_parameters():
     return {
         'asset': 'XAUUSD',
-        'session_window': '08:00 - 09:30 EST',
-        'risk_weight': 0.0040,
+        'timeframe': 'Daily / 15m limit fill',
+        'risk_weight': 0.0035,
         'target_rr': 1.97,
-        'max_daily_trades': 1,
-        'win_rate': 0.423
+        'win_rate': 0.440,
+        'profit_factor': 1.55,
     }
