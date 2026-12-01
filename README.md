@@ -132,7 +132,7 @@ Funded accounts harvest gains via **2% Continuous Rinsing**: whenever account eq
 | **Total (`11.73` Yrs)** | **`39` Checks** | **`$74,197.69`** | **`$222,593.08`** |
 
 - **2025–2026 Combined:** **`8` checks** | **`+$15,534.97`** (`$100k`) / **`+$46,604.92`** (`$300k`).
-- **Blown Accounts:** **`0`** (Lowest funded balance across `11.73` years was `$91,766.55` vs `$90,000` breach level).
+- **Blown Accounts:** **`0`** on `entry_dt`-sorted realization (`$91,766.55` min balance); **`1` technical breach (`$89,876` in `Oct 2022`)** on strict `exit_dt`-sorted realization (`37` checks / **`$70,287.82` gross / `$69,788.82` net after `$499` reset & Eval re-pass**). At slightly tighter `0.30% / 0.13% / 0.13%` sizing, **both** bases achieve **`0` blowouts** (`$91,263` min, `34` checks / `$64,110`). See [142-Month Ledger](docs/MONTHLY_LEDGER_2015_2026.md).
 
 ---
 
@@ -234,6 +234,22 @@ ema_prop_nas_gold_fundednext/
 ├── requirements.txt
 └── README.md
 ```
+
+---
+
+## 12. Futures Prop Firm Compatibility Audit (LucidFlex `100K` / EOD Trailing)
+
+We also audited this portfolio against **Futures Prop Firm** rules (**LucidFlex `$100K` / `$150K`**: `$3,000` EOD Trailing MLL locking at `$100,100` upon payout, `$6,000` Eval w/ `40%` consistency, `5 × $200` profit days, mandatory **`4:45 PM EST` daily close-out** with no overnight/weekend holds):
+
+1. **`4:45 PM EST` Flatten Destroys Gold Engines:** Forcing positions flat daily drops **Gold Manipulation** from `+71.9 R` (`PF 1.55`) to `+8.8 R` (`PF 1.10`) and **Gold 1H EMA `5/35`** from `+148.9 R` (`PF 1.33`) to `+19.9 R` (`PF 1.04`). Only **NQ `60/180` EMA** survives intraday-only (`782` trades, `28.5%` WR, `+175.4 R`, `PF 1.35`).
+2. **Tight `$3,000` EOD Trailing MLL vs Micro Contract Floor (`1 MNQ` / `1 MGC`):** At `2024–2026` prices, even `1 MNQ` (`$2/pt`) averages `~$142/trade` risk, and `1 MGC` (`$10/oz`) averages `~$114–$202/trade` risk.
+3. **Simulated LucidFlex `100K` Outcome (`NQ 60/180 Flat 16:45 EST`):**
+   - Full lifecycle (Eval + Funded): only **`+$4,968` to `+$7,309` net over `11.73` years** (with `1` to `12` resets), vs **`$69,789`–`$74,198` net on FundedNext `$100k` Static**.
+   - Direct Day-1 Funded (skipping Eval, `1 MNQ` in `2024–2026`): `0` blowouts, `3` payouts (`$1,498`), slow wait (`~20` months to Payout #1).
+
+**Conclusion:** This portfolio is built specifically for **swing-allowed CFD prop firms (`FundedNext` Static, FTMO Swing)** or **personal swing accounts** — **not** intraday-flat futures prop evaluations.
+
+For the full **142-month FundedNext Monthly Return, Intra-Month DD & Payout Matrix**, see [`docs/MONTHLY_LEDGER_2015_2026.md`](docs/MONTHLY_LEDGER_2015_2026.md) (`python scripts/run_monthly_ledger.py`).
 
 ---
 
