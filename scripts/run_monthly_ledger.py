@@ -1,83 +1,84 @@
-import os
+import os, sys
 import pandas as pd
+
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from src.portfolio_simulator import PortfolioSimulator
+
+
+def print_monthly_prop_table(title, sim, res):
+    print("\n" + "=" * 124)
+    print(title)
+    print("=" * 124)
+    print("  Events:", " | ".join(res['events']))
+    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    print(f"{'Year':>4} | " + " | ".join(f"{m:>8}" for m in months) + f" | {'$100kNet':>8} | {'$300kNet':>9}")
+    print("-" * 135)
+    mc = res['monthly_cash']
+    mn = res['monthly_checks']
+    ms = res['monthly_status']
+    for y in range(2015, 2027):
+        row_s = []
+        ytot = 0.0
+        for mo in range(1, 13):
+            p = pd.Period(f"{y}-{mo:02d}", freq='M')
+            if p not in mc.index:
+                row_s.append(f"{'---':>8}")
+            else:
+                c = mc[p]; n = mn[p]; st = ms[p]
+                if c > 0:
+                    ytot += c
+                    row_s.append(f"${c/1000:4.1f}k({n})" if n > 1 else f" ${c:6,.0f}")
+                elif st in ('EVAL_P1', 'EVAL_P2', 'FAIL->P1', 'RE-FUND'):
+                    row_s.append(f"{st[:8]:>8}")
+                else:
+                    row_s.append(f"{'.':>8}")
+        print(f"{y:4d} | " + " | ".join(row_s) + f" | ${ytot:7,.0f} | ${ytot*3:8,.0f}")
+    print(f"  Total Net Cash Wired (after $499 fees): ${res['net_cash_after_fees']:,.2f} ({res['total_checks']} checks, $300k=${res['net_cash_after_fees']*3:,.2f})")
 
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_trio_core_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_5engine_portfolio_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
     df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
-    df = df.sort_values('exit_dt').reset_index(drop=True)
-    df['pnl_100k'] = 100000.0 * df['risk_weight'] * df['r_mult']
-    df['ym'] = df['exit_dt'].dt.to_period('M')
 
-    all_months = pd.period_range('2015-01', '2026-10', freq='M')
-    phase = 'FUNDED'
-    pf_bal = 100000.0
-    blown = 0
-    fees = 0.0
-    rows = []
+    sim = PortfolioSimulator(df, start_capital=100000.0)
 
-    for ym in all_months:
-        sub = df[df['ym'] == ym]
-        mo_pnl = sub['pnl_100k'].sum()
-        mo_ret_pct = mo_pnl / 100000.0 * 100.0
+    # 1. Personal $100k Monthly Return Matrix (1.0x Base)
+    pers = sim.simulate_personal_compounding(risk_mult=1.0)
+    df_calc = sim.trades_df.copy()
+    df_calc['eq'] = pers['trade_eq']
+    df_calc['ym'] = df_calc['exit_dt'].dt.to_period('M')
+    all_m = pd.period_range('2015-01', '2026-11', freq='M')
+    m_end = df_calc.groupby('ym')['eq'].last().reindex(all_m).ffill().fillna(100000.0)
+    m_ret = (m_end / m_end.shift(1).fillna(100000.0) - 1.0) * 100.0
 
-        cur_mo = 0.0
-        pk_mo = 0.0
-        intra_dd = 0.0
-        checks = 0
-        wired = 0.0
-        min_pf_bal_mo = pf_bal if phase == 'FUNDED' else 100000.0
+    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+    print("=" * 122)
+    print("1. PERSONAL $100,000 COMPOUNDING MONTHLY RETURNS (%, `1.0x Base` `Config E`, `2015-2026`)")
+    print("=" * 122)
+    print(f"{'Year':>4} | " + " | ".join(f"{m:>6}" for m in months) + f" | {'YrRet%':>7} | {'EndEquity':>11}")
+    print("-" * 122)
+    prev_y = 100000.0
+    for y in range(2015, 2027):
+        vals = []
+        for mo in range(1, 13):
+            p = pd.Period(f"{y}-{mo:02d}", freq='M')
+            vals.append(f"{m_ret[p]:+5.1f}%" if p in m_ret.index else f"{'---':>6}")
+        end_p = pd.Period(f"{y}-11" if y == 2026 else f"{y}-12", freq='M')
+        y_end = m_end[end_p]
+        y_ret = (y_end / prev_y - 1.0) * 100.0
+        print(f"{y:4d} | " + " | ".join(vals) + f" | {y_ret:+6.1f}% | ${y_end:10,.0f}")
+        prev_y = y_end
 
-        for _, t in sub.iterrows():
-            p = t['pnl_100k']
-            cur_mo += p
-            if cur_mo > pk_mo:
-                pk_mo = cur_mo
-            intra_dd = max(intra_dd, (pk_mo - cur_mo) / 100000.0 * 100.0)
+    # 2. FundedNext Monthly Ledgers (Start-at-P1, 21d/14d Cooldown)
+    r_v1 = sim.simulate_prop_firm_payouts(p1_mult=2.5, p2_mult=2.0, funded_mult=1.00, start_in_p1=True)
+    r_v2b = sim.simulate_prop_firm_payouts(p1_mult=3.0, p2_mult=2.5, funded_mult=1.50, start_in_p1=True)
+    r_v2d = sim.simulate_prop_firm_payouts(p1_mult=3.5, p2_mult=2.5, funded_mult=2.00, start_in_p1=True)
 
-            pf_bal += p
-            if phase == 'FUNDED':
-                min_pf_bal_mo = min(min_pf_bal_mo, pf_bal)
-
-            if pf_bal <= 90000.0:
-                blown += 1
-                fees += 499.0
-                phase = 'P1'
-                pf_bal = 100000.0
-                continue
-
-            if phase == 'P1' and pf_bal >= 108000.0:
-                phase = 'P2'
-                pf_bal = 100000.0
-            elif phase == 'P2' and pf_bal >= 105000.0:
-                phase = 'FUNDED'
-                pf_bal = 100000.0
-            elif phase == 'FUNDED' and pf_bal >= 102000.0:
-                w = (pf_bal - 100000.0) * 0.80
-                wired += w
-                checks += 1
-                pf_bal = 100000.0
-
-        rows.append({
-            'ym': str(ym),
-            'year': ym.year,
-            'month': ym.month,
-            'trades': len(sub),
-            'ret_pct': mo_ret_pct,
-            'intra_dd_pct': intra_dd,
-            'min_pf_bal': min_pf_bal_mo,
-            'phase_end': phase,
-            'checks': checks,
-            'wired_100k': wired,
-        })
-
-    df_m = pd.DataFrame(rows)
-    print(f"Months: {len(df_m)} | Win Months: {(df_m['ret_pct']>0).sum()} ({(df_m['ret_pct']>0).mean()*100:.1f}%)")
-    print(f"Monthly Ret -> Mean: {df_m['ret_pct'].mean():+.2f}% | Best: {df_m['ret_pct'].max():+.2f}% | Worst: {df_m['ret_pct'].min():+.2f}%")
-    print(f"Intra-Mo DD -> Mean: -{df_m['intra_dd_pct'].mean():.2f}% | Worst: -{df_m['intra_dd_pct'].max():.2f}%")
-    print(f"Blown Accounts: {blown} (Fees: ${fees:,.0f}) | Total Checks: {df_m['checks'].sum()} | Gross Wired: ${df_m['wired_100k'].sum():,.2f} | Net After Fee: ${df_m['wired_100k'].sum()-fees:,.2f}")
+    print_monthly_prop_table("2. FUNDEDNEXT V1 SAFE MAX-SAFETY (2.5x P1 / 2.0x P2 -> 1.00x Funded | 21d/14d Rule)", sim, r_v1)
+    print_monthly_prop_table("3. FUNDEDNEXT V2b LITTLE AGGRESSIVE (3.0x P1 / 2.5x P2 -> 1.50x Funded | 21d/14d Rule)", sim, r_v2b)
+    print_monthly_prop_table("4. FUNDEDNEXT V2d FULL 2x FUNDED (3.5x P1 / 2.5x P2 -> 2.00x Funded | 21d/14d Rule)", sim, r_v2d)
 
 
 if __name__ == '__main__':

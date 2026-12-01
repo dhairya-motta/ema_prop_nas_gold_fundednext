@@ -1,24 +1,34 @@
-# Institutional Friction, Spread & Slippage Sensitivity Audit
+# Institutional Friction, Live Slippage & Ablation Audit (`Config E`)
 
-Every trade in the **Clean 3-Engine Core (`1,538` trades, 2015 – Oct 2026)** already includes native per-trade execution friction before calculating R-multiples.
-
----
-
-## 1. Native Engine-Level Friction Modeling
-- **Engine 1 — Gold Daily Manipulation (`234` trades):** Winning target reduced from `2.00 R` to **`1.97 R`** net for spread + commission.
-- **Engine 2 — Dhairya 60/180 EMA (`684` trades):** Hard **`0.50` NQ point (`$10`/contract)** round-turn penalty + adverse opening gap slippage check.
-- **Engine 3 — Gold 1H EMA 5/35 (`620` trades):** Hard **`$0.30/oz` (`$30`/lot)** round-turn friction deducted on every trade + opening gap check.
+All `3,432` trades in `data/master_5engine_portfolio_trades_2015_2026.parquet` deduct native execution friction before R-multiples are recorded:
+- **Gold Daily Manipulation (`234` tr):** `2.00 R → 1.97 R` net target.
+- **NQ `60/180` EMA (`684` tr):** `0.50 pt` (`$10`/contract) round-turn + opening gap slippage.
+- **Gold `1H 5/35` (`620` tr):** `$0.30/oz` (`$30`/lot) + opening gap slippage.
+- **DAX `15m 25/40` (`1,752` tr):** `2.00 pts` round-turn + capped limit TP + opening gap slippage.
+- **SPX `4h 25/50` (`142` tr):** `0.60 pts` round-turn + capped limit TP + opening gap slippage.
 
 ---
 
-## 2. Extra Friction Sensitivity Matrix (`1,538` Trades, `exit_dt` w/ Strict Reset + Re-Pass)
+## 1. Heavy Live Friction Stress (`DAX 3.5 pts`, `SPX 1.0 pt`, `Core -0.05R`)
 
-On top of the native deductions above, we applied an *additional* `0.00 R` to `0.08 R` penalty per trade (`python scripts/run_friction_stress_test.py`):
+Re-simulating DAX at `3.50 pts` (`+75%` spread), SPX at `1.00 pt` (`+67%` spread), and cutting `-0.05 R` extra slippage from every NQ/Gold trade (`python scripts/run_friction_stress_test.py`):
 
-| Extra Friction / Trade | Est. Extra Cost / Trade | Personal `$100k` Final | CAGR | Max DD | Prop Net Wired (`$100k`) | Checks | Blowouts |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline (`0.00 R` extra)** | Native models only | **`$242,723`** | **`7.85%`** | **`9.76%`** | **`$69,789`** | **`37`** | **`1`** |
-| **`+0.02 R` / trade** | `+$4.80 / trade` | `$229,626` | `7.34%` | `10.41%` | `$69,816` | `36` | `0` |
-| **`+0.04 R` / trade** | `+$9.60 / trade` | `$217,236` | `6.84%` | `11.06%` | `$60,769` | `32` | `1` |
-| **`+0.06 R` / trade** | `+$14.40 / trade` | `$205,514` | `6.33%` | `11.70%` | `$57,175` | `30` | `1` |
-| **`+0.08 R` / trade** | `+$19.20 / trade` | `$194,425` | `5.83%` | `12.34%` | `$53,506` | `29` | `1` |
+| Regime | Personal `$100k` Ending | CAGR | Max DD | FundedNext V1 (`$100k`) | FundedNext V2b (`$100k`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Baseline** (`2.0 / 0.60` pts) | **`$525,065`** | **`15.00%`** | `12.42%` | **`$131,583`** | **`$206,338`** |
+| **Heavy Stress** (`3.5 / 1.00` pts + `-0.05R`) | **`$411,772`** | **`12.67%`** | `13.99%` | **`$114,699`** | **`$177,197`** |
+
+---
+
+## 2. Leave-One-Engine-Out Ablation
+
+Confirming no single engine creates a single point of failure:
+
+| Ablated Portfolio (`1.0×` Personal / `V1` Prop) | Personal CAGR | Max DD | Daily Sharpe | FundedNext V1 Net (`$100k`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Full 5-Engine Config E** | **`15.00%`** | `12.42%` | **`1.69`** | **`$131,583`** |
+| Drop `DAX 15m EMA 25/40` | `8.70%` | `9.69%` | `1.49` | `$76,632` |
+| Drop `NQ 60/180 EMA` | `11.02%` | `9.27%` | `1.51` | `$96,126` |
+| Drop `Gold 1H EMA 5/35` | `12.89%` | `11.56%` | `1.54` | `$116,646` |
+| Drop `Gold Manipulation` | `12.62%` | `12.09%` | `1.51` | `$111,713` |
+| Drop `SPX 4h EMA 25/50` | `14.01%` | `12.08%` | `1.60` | `$123,576` |
