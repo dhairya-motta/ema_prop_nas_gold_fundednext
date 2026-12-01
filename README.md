@@ -14,6 +14,31 @@ All simulations evaluate trades in **realized trade-close order (`exit_dt`)**, c
 
 ---
 
+## ★ Final Approved Blueprint: `V2b` (`3.0× P1 → 2.5× P2 → 1.50× Funded`)
+
+This is the selected production configuration across **`3 × $100k` FundedNext Static Accounts (`$300k`)**:
+
+| Stage | Portfolio Mult | Gold Manip Risk | Each of 4 EMA Engines Risk | Starting Capital / Fee Outlay |
+| :--- | :---: | :---: | :---: | :--- |
+| **Phase 1 (`+8%` Target)** | **`3.00×`** | **`1.05%` (`$1,050`)** | **`0.450%` (`$450`)** | **`$499`** per `$100k` (**`$1,497`** for `$300k`) upfront; keep `$1,497` (`3 × $499`) buffer |
+| **Phase 2 (`+5%` Target)** | **`2.50×`** | **`0.875%` (`$875`)** | **`0.375%` (`$375`)** | `$0` extra fee on pass (`90.2%` historical `P2\|P1`, `89.6%` MC `P2\|P1`) |
+| **Funded (`21d/14d`, `80%`)** | **`1.50×`** | **`0.525%` (`$525`)** | **`0.225%` (`$225`)** | Historical Fees (`11.86 yrs`): **`$2,994`** per `$100k` (`6 × $499`) → **`$206,338` net (`68.9×` fees)** |
+
+### Dedicated `V2b` Trade-Exact Monte Carlo Summary (`10,000` Eval Paths + `5,000` Lifecycle Paths)
+
+| Metric (`V2b: 3.0× / 2.5× → 1.50×`) | `P25` | **Median (`P50`)** | `Mean` | `P75` | `P10 → P90` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Eval Pass Time — Single Clean Try (`10k` MC)** | `49.3d` | **`79.7d`** (`P1 37.7d` + `P2 27.5d`) | `94.4d` | `124.6d` | `31.9d → 176.0d` |
+| **Until First Funded w/ `$499` Retries (`10k` MC)** | `58.0d` | **`98.6d`** (`1` attempt, **`$499`**) | `123.7d` (`1.33×`) | `162.3d` | `36.2d → 243.5d` (`P90 $998`) |
+| **Payout Checks (`1-Yr` / `2-Yr` / `5-Yr` / `11.83-Yr`)** | `3` / `9` / `28` / `73` | **`5`** / **`12`** / **`33`** / **`81`** | `5.0` / `12.0` / `33.2` / `81.2` | `7` / `15` / `38` / `89` | Single check Med **`$2,170`** (Mean **`$2,426`**) |
+| **Total Fees Paid (`11.83-Yr`, `$100k` / `$300k`)** | `$1,497` / `$4,491` | **`$1,996`** / **`$5,988`** | `$2,048` / `$6,144` | `$2,495` / `$7,485` | Med `3` resets (`Mean 3.10`) |
+| **Net Payout Amount (`11.83-Yr`, `$100k` / `$300k`)** | — | **`$194,352`** / **`$583,055`** | `$194,999` / `$584,998` | — | **`$154,657 → $236,238`** (`$100k`) |
+| **Monthly Net Cash (`$300k`, `11.83-Yr` MC vs Hist)** | — | **`$4,106/mo`** | **`$4,120/mo`** | — | Historical: **`$4,348/mo`** (`$619,014` net) |
+
+![V2b Final Blueprint Monte Carlo](artifacts/v2b_final_blueprint_monte_carlo.png)
+
+---
+
 ## 1. The 5 Surviving Portfolio Engines (`Config E` — `3,432` Trades)
 
 | # | Engine | Instrument | TF / Mode | Target R:R | Win Rate | Total R | PF | Sharpe | Base Risk (`1.0×`) |
@@ -95,7 +120,7 @@ All simulations evaluate trades in **realized trade-close order (`exit_dt`)**, c
 pip install -r requirements.txt
 python scripts/run_full_portfolio_audit.py     # Personal 1x-4x + FundedNext V1-V2f (21d/14d)
 python scripts/run_monthly_ledger.py           # Full 2015-2026 monthly Personal & Prop grids
-python scripts/run_monte_carlo_evals.py        # 3,063 daily rolling evals + 5,000-path Trade MC
+python scripts/run_monte_carlo_evals.py        # 3,063 daily evals + 10k V2b eval-time MC + 5k horizon MC
 python scripts/run_friction_stress_test.py     # Heavy live friction stress + Leave-One-Out
 python scripts/run_stepping_risk_audit.py      # Static vs Pyramiding vs Two-Way Stepping
 ```

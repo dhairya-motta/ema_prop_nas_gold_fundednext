@@ -30,3 +30,39 @@ All prop simulations enforce FundedNext 2-Step Static mechanics across **`2015-0
 | **`3.0× / 2.5×` (`V2b`)** | **`71.5%`** | `79.2%` | `90.2%` | **`90d`** (`47d + 30d`) | `$698` |
 | **`3.5× / 2.5×` (`V2d`)** | **`67.3%`** | `75.1%` | `89.6%` | **`79d`** (`37d + 30d`) | `$741` |
 | `4.0× / 2.5×` *(Sprint)* | `64.8%` | `72.8%` | `89.1%` | `71d` (`33d + 30d`) | `$770` |
+
+---
+
+## 3. Final Chosen Blueprint: `V2b` (`3.0× P1 → 2.5× P2 → 1.50× Funded`)
+
+| Stage | Portfolio Mult | Gold Manip Risk (`$100k`) | Each of 4 EMA Engines (`$100k`) | Capital / Outlay Notes |
+| :--- | :---: | :---: | :---: | :--- |
+| **Phase 1 (`+8.0%`)** | **`3.00×`** | **`1.05%` (`$1,050`)** | **`0.450%` (`$450`)** | Day-1 entry fee: **`$499`** per `$100k` (**`$1,497`** for `3 × $100k`). Recommended backup reserve: **`$1,497`** |
+| **Phase 2 (`+5.0%`)** | **`2.50×`** | **`0.875%` (`$875`)** | **`0.375%` (`$375`)** | No additional fee upon Phase 1 pass (`90.2%` historical `P2\|P1`, `89.6%` MC `P2\|P1`) |
+| **Funded (`21d/14d`, `80%`)** | **`1.50×`** | **`0.525%` (`$525`)** | **`0.225%` (`$225`)** | `89` historical checks (`$2,352` avg); `63/143` (`44.1%`) payout months; `6 × $499 = $2,994` total fees (`11.86 yrs`) |
+
+---
+
+## 4. Dedicated `V2b` Trade-Exact Monte Carlo (`scripts/run_monte_carlo_evals.py`)
+
+### A. Time Required to Pass Eval (`10,000` Trade-Exact Block-Bootstrap Paths, Calendar Days)
+
+| Eval Metric | `P10` | `P25` | **Median (`P50`)** | `Mean` | `P75` | `P90` | Pass Rate / Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Phase 1 Pass Time (`3.0×`, `+8%`)** | `11.6d` | `20.3d` | **`37.7d`** | `52.2d` | `69.6d` | `110.2d` | `84.4%` single-try `P1` pass rate |
+| **Phase 2 Pass Time (`2.5×`, `+5%`)** | `7.2d` | `14.5d` | **`27.5d`** | `42.5d` | `56.5d` | `97.1d` | `89.6%` `P2 \| P1` survival rate |
+| **Total Eval Days (Clean Single Try)** | `31.9d` | `49.3d` | **`79.7d`** | `94.4d` | `124.6d` | `176.0d` | `75.6%` first-try full pass rate |
+| **Until Funded #1 (Retrying `$499`)** | `36.2d` | `58.0d` | **`98.6d`** | `123.7d` | `162.3d` | `243.5d` | Med `1×` attempt (`$499`), Mean `1.33×` (`$663`), `P90 = $998` |
+
+### B. Payouts, Check Size & Fees Paid Across Horizons (`5,000` Trade-Exact Paths, `21d/14d` Rule)
+
+| Horizon | Payouts Med (`P25–P75`, Mean) | Single Check Med (`Mean`) | `$100k` Gross Med | **`$100k` Fees Med** (`Mean`) | **`$100k` Net Med** (`P10 → P90`) | **`$300k` Net Med** (`$/mo`) | `P(Net>0)` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`1-Yr` (`12m`)** | **`5`** (`3–7`, `5.0`) | **`$2,198`** (`$2,496`) | `$11,793` | **`$499`** (`$700`) | **`$11,089`** (`$1,272 → $22,861`) | **`$33,268`** (`$2,772/mo`) | `92.6%` |
+| **`2-Yr` (`24m`)** | **`12`** (`9–15`, `12.0`) | **`$2,184`** (`$2,457`) | `$28,750` | **`$499`** (`$835`) | **`$27,927`** (`$12,843 → $45,091`) | **`$83,781`** (`$3,491/mo`) | `99.7%` |
+| **`5-Yr` (`60m`)** | **`33`** (`28–38`, `33.2`) | **`$2,175`** (`$2,433`) | `$80,551` | **`$998`** (`$1,198`) | **`$79,366`** (`$53,890 → $106,404`) | **`$238,098`** (`$3,968/mo`) | `100.0%` |
+| **`11.83-Yr` (`142m`)** | **`81`** (`73–89`, `81.2`) | **`$2,170`** (`$2,426`) | `$196,376` | **`$1,996`** (`$2,048`) | **`$194,352`** (`$154,657 → $236,238`) | **`$583,055`** (`$4,106/mo`) | `100.0%` |
+
+*(Time to first Funded payout check from Day 1 starting in Phase 1 converges to a **median of `152` calendar days (~`5.0` months)** across `5-Yr` / `11.83-Yr` paths; `139d` conditional among `1-Yr` paths that pay within 12 months. `11.83-Yr` median resets: `3`, mean `3.10`; `$300k` fees med: `$5,988`, mean: `$6,144`.)*
+
+![V2b Final Blueprint Monte Carlo](../artifacts/v2b_final_blueprint_monte_carlo.png)
