@@ -14,26 +14,22 @@ All simulations evaluate trades in **realized trade-close order (`exit_dt`)**, c
 
 ---
 
-## ★ Final Approved Blueprint: `V2b` (`3.0× P1 → 2.5× P2 → 1.50× Funded`)
+## ★ Final Approved Blueprint: `V2b-FloatSafe` (`2.25× P1 → 2.0× P2 → 1.50× Funded`)
 
-This is the selected production configuration across **`3 × $100k` FundedNext Static Accounts (`$300k`)**:
+Continuous hourly floating-equity auditing (`docs/FORENSIC_AUDIT_AND_ROBUSTNESS.md`) revealed that `3.0×` Phase 1 can spike to `-$5,398..-$6,187` intra-day floating loss against FundedNext's `-$5,000` rule. **Lowering Phase 1 to `2.25×` (or `2.0×` for zero eval fails) while keeping `2.0× P2 → 1.50× Funded` keeps every floating day safely below `-$5,000`** (`-$4,092..-$4,124` P1 max, `-$3,027` Funded max):
 
-| Stage | Portfolio Mult | Gold Manip Risk | Each of 4 EMA Engines Risk | Starting Capital / Fee Outlay |
+| Stage | `V2b-FloatSafe ★` Mult | Gold Manip Risk | Each of 4 EMA Engines Risk | Starting Capital / Fee Outlay |
 | :--- | :---: | :---: | :---: | :--- |
-| **Phase 1 (`+8%` Target)** | **`3.00×`** | **`1.05%` (`$1,050`)** | **`0.450%` (`$450`)** | **`$499`** per `$100k` (**`$1,497`** for `$300k`) upfront; keep `$1,497` (`3 × $499`) buffer |
-| **Phase 2 (`+5%` Target)** | **`2.50×`** | **`0.875%` (`$875`)** | **`0.375%` (`$375`)** | `$0` extra fee on pass (`90.2%` historical `P2\|P1`, `89.6%` MC `P2\|P1`) |
-| **Funded (`21d/14d`, `80%`)** | **`1.50×`** | **`0.525%` (`$525`)** | **`0.225%` (`$225`)** | Historical Fees (`11.86 yrs`): **`$2,994`** per `$100k` (`6 × $499`) → **`$206,338` net (`68.9×` fees)** |
+| **Phase 1 (`+8%` Target)** | **`2.25×`** *(or `2.00×` Zero-Fail)* | **`0.788%` (`$788`)** | **`0.338%` (`$338`)** | **`$499`** per `$100k` (**`$1,497`** for `$300k`) upfront; keep `$1,497` (`3 × $499`) buffer |
+| **Phase 2 (`+5%` Target)** | **`2.00×`** | **`0.700%` (`$700`)** | **`0.300%` (`$300`)** | `$0` extra fee on pass (`93.1%` hist & MC `P2\|P1`) |
+| **Funded (`21d/14d`, `80%`)** | **`1.50×`** | **`0.525%` (`$525`)** | **`0.225%` (`$225`)** | Hist Closed: **`$199,607`** (`$4,206/mo` on `$300k`, `86` chks) \| Float MC Med: **`$566,839` (`$3,992/mo`)** |
 
-### Dedicated `V2b` Trade-Exact Monte Carlo Summary (`10,000` Eval Paths + `5,000` Lifecycle Paths)
+### Dedicated `V2b-Safe` (`2.25×/2.0× → 1.50×`) & `V2b-Ref` (`3.0×/2.5× → 1.50×`) Monte Carlo
 
-| Metric (`V2b: 3.0× / 2.5× → 1.50×`) | `P25` | **Median (`P50`)** | `Mean` | `P75` | `P10 → P90` |
+| Blueprint | Eval Pass `10k MC` (Clean Med / Until Funded #1) | Career `5k MC` Checks (Single Check Med) | `$100k` Fees Med (`11.83y`) | `$100k` Net Med (`Mean`) | **`$300k` Net Med (`$/mo`)** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Eval Pass Time — Single Clean Try (`10k` MC)** | `49.3d` | **`79.7d`** (`P1 37.7d` + `P2 27.5d`) | `94.4d` | `124.6d` | `31.9d → 176.0d` |
-| **Until First Funded w/ `$499` Retries (`10k` MC)** | `58.0d` | **`98.6d`** (`1` attempt, **`$499`**) | `123.7d` (`1.33×`) | `162.3d` | `36.2d → 243.5d` (`P90 $998`) |
-| **Payout Checks (`1-Yr` / `2-Yr` / `5-Yr` / `11.83-Yr`)** | `3` / `9` / `28` / `73` | **`5`** / **`12`** / **`33`** / **`81`** | `5.0` / `12.0` / `33.2` / `81.2` | `7` / `15` / `38` / `89` | Single check Med **`$2,170`** (Mean **`$2,426`**) |
-| **Total Fees Paid (`11.83-Yr`, `$100k` / `$300k`)** | `$1,497` / `$4,491` | **`$1,996`** / **`$5,988`** | `$2,048` / `$6,144` | `$2,495` / `$7,485` | Med `3` resets (`Mean 3.10`) |
-| **Net Payout Amount (`11.83-Yr`, `$100k` / `$300k`)** | — | **`$194,352`** / **`$583,055`** | `$194,999` / `$584,998` | — | **`$154,657 → $236,238`** (`$100k`) |
-| **Monthly Net Cash (`$300k`, `11.83-Yr` MC vs Hist)** | — | **`$4,106/mo`** | **`$4,120/mo`** | — | Historical: **`$4,348/mo`** (`$619,014` net) |
+| **`V2b-FloatSafe ★`** (`2.25/2.0 → 1.50`) | `84.1%` pass \| `117.4d` clean \| **`133.3d`** w/ retries (`$499` med / `$596` mean) | **`79`** (`$2,171`) | **`$1,497`** (`$4,491` @300k) | **`$188,946`** (`$189,409`) | **`$566,839`** (**`$3,992/mo`**) |
+| **`V2b-ClosedRef`** (`3.0/2.5 → 1.50`) | `75.6%` pass \| `79.7d` clean \| **`98.6d`** w/ retries (`$499` med / `$663` mean) | **`81`** (`$2,170`) | **`$1,996`** (`$5,988` @300k) | **`$194,352`** (`$194,999`) | **`$583,055`** (**`$4,106/mo`**) |
 
 ![V2b Final Blueprint Monte Carlo](artifacts/v2b_final_blueprint_monte_carlo.png)
 
@@ -79,7 +75,9 @@ This is the selected production configuration across **`3 × $100k` FundedNext S
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **V1:** `2.5× / 2.0× → 1.00×` *(Safe)* | `0.35% / 0.15%` | **`$131,583`** | `$924` / **`$2,773`** | `65` (`$2,040`) | `1 / 0` | **`$127,718`** (`$2,698/mo`) | `$93,202 → $163,605` | **95.1%** |
 | **V2a:** `3.0× / 2.0× → 1.25×` *(Mild+)* | `0.44% / 0.188%` | `$165,530` | `$1,163` / `$3,488` | `75` (`$2,234`) | `2 / 1` | `$161,607` (`$3,414/mo`) | `$118,095 → $205,982` | 93.5% |
-| **V2b:** `3.0× / 2.5× → 1.50×` ★ *(Sweet)* | `0.525% / 0.225%` | **`$206,338`** | `$1,449` / **`$4,348`** | `89` (`$2,352`) | `4 / 1` | **`$195,684`** (`$4,134/mo`) | `$143,009 → $249,408` | **91.1%** |
+| **V2b-Zero:** `2.0× / 2.0× → 1.50×` *(0-Fail)* | `0.525% / 0.225%` | `$194,425` | `$1,366` / `$4,097` | `84` (`$2,350`) | `4 / 1` | `$188,292` (`$3,978/mo`) | `$133,072 → $244,003` | 87.6% |
+| **V2b-Safe:** `2.25× / 2.0× → 1.50×` ★ *(FloatSafe)* | `0.525% / 0.225%` | **`$199,607`** | `$1,402` / **`$4,206`** | `86` (`$2,356`) | `4 / 1` | **`$190,406`** (`$4,023/mo`) | `$137,023 → $246,696` | **88.4%** |
+| **V2b:** `3.0× / 2.5× → 1.50×` *(Closed Ref)* | `0.525% / 0.225%` | **`$206,338`** | `$1,449` / **`$4,348`** | `89` (`$2,352`) | `4 / 1` | **`$195,750`** (`$4,136/mo`) | `$144,353 → $249,962` | **91.3%** |
 | **V2c:** `3.5× / 2.5× → 1.75×` | `0.61% / 0.263%` | `$236,282` | `$1,660` / `$4,979` | `93` (`$2,578`) | `4 / 2` | `$230,224` (`$4,864/mo`) | `$170,797 → $293,975` | 88.7% |
 | **V2d:** `3.5× / 2.5× → 2.00×` ★ *(Max 2×)* | `0.70% / 0.30%` | **`$279,171`** | `$1,961` / **`$5,883`** | `100` (`$2,847`) | `5 / 5` | **`$260,536`** (`$5,504/mo`) | `$191,366 → $332,530` | **84.8%** |
 | *V2e:* `4.0× / 2.5× → 2.50×` | `0.875% / 0.375%` | `$339,175` | `$2,383` / `$7,148` | `106` (`$3,284`) | `10 / 7` | `$320,358` (`$6,768/mo`) | `$236,645 → $408,283` | 78.0% |
@@ -97,6 +95,8 @@ This is the selected production configuration across **`3 × $100k` FundedNext S
 | Eval Tier (`P1 → P2`) | Full Pass (`P1+P2`) | `P1` Pass (`+8%`) | `P2` Survival (`Keep P2 \| P1`) | Median Days (`P1 + P2`) | Avg Fee / Funded Acct |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`1.0× / 1.0×` Base** | **`94.7%`** | `98.4%` | `96.3%` | `314d` (`193d + 99d`) | `$527` |
+| **`2.0× P1 / 2.0× P2`** *(V2b Zero-Fail)* | **`82.2%`** | `88.1%` | **`93.3%`** | `142d` (`85d + 40d`) | **`$607`** |
+| **`2.25× P1 / 2.0× P2`** *(V2b FloatSafe ★)* | **`79.0%`** | `84.8%` | **`93.1%`** | `130d` (`70d + 40d`) | **`$632`** |
 | **`2.5× P1 / 2.0× P2`** *(V1 Max Safety)* | **`77.2%`** | `83.0%` | **`93.0%`** | `119d` (`62d + 40d`) | **`$646`** |
 | **`3.0× P1 / 2.0× P2`** *(Best Balance)* | **`74.2%`** | `79.2%` | **`93.6%`** | `103d` (`48d + 40d`) | **`$673`** |
 | **`3.0× P1 / 2.5× P2`** *(V2b Eval)* | **`71.5%`** | `79.2%` | `90.2%` | **`90d`** (`47d + 30d`) | `$698` |
@@ -107,10 +107,15 @@ This is the selected production configuration across **`3 × $100k` FundedNext S
 
 ---
 
-## 5. Heavy Slippage Stress & Leave-One-Out Robustness
+## 5. Forensic Audits, Zero-Tuning Stress Tests & Darwinex Zero Benchmark
 
-- **Heavy Live Friction Stress (`DAX 3.5 pts` vs `2.0`, `SPX 1.0 pt` vs `0.60`, `Core -0.05R`):** Personal `$100k` retains **`$411,772` (`12.67%` CAGR, `13.99%` DD)**; FundedNext retains **`$114,699`** (`V1`) / **`$177,197`** (`V2b`).
-- **Leave-One-Engine-Out Ablation:** Dropping *any* single engine still yields **`8.70%–14.01%` CAGR**, **`1.49–1.60` Daily Sharpe**, and **`$76,632–$123,576`** V1 prop payouts.
+Full deep-dive in [`docs/FORENSIC_AUDIT_AND_ROBUSTNESS.md`](docs/FORENSIC_AUDIT_AND_ROBUSTNESS.md):
+- **Heavy Live Friction & Leave-One-Out:** Stressed spreads (`DAX 3.5 pts`, `SPX 1.0 pt`, `Core -0.05R`) keep Personal `$100k` at **`$411,772` (`12.67%` CAGR, `13.99%` DD)** and `V2b` Prop at **`$177,197`**. Dropping any single engine retains `8.70%–14.01%` CAGR and `1.49–1.60` Sharpe.
+- **Reconciliation (`3,432 / 3,432` PASS) & Intrabar Audit:** `0` post-fill same-bar `SL/TP` collisions across all `3,432` trades; strictly capping NQ TP and marking `Gold 1H` timeouts to market actually **raises** Personal `1.0×` (`$545,870–$552,717`, `15.38%–15.50%` CAGR, `11.82%–11.94%` DD).
+- **Alpha & Overfitting Resistance:** Newey-West HAC pure alpha **`+13.63%..+14.00%/yr` (`t = +2.68..+2.79`, `R² = 0.011–0.017`)**, **`99.4%`** positive 2,000-path bootstrap, OOS acceleration (`13.91%` IS → `14.23%` OOS1 → **`23.03%`** Forward `2025–2026`), **`$386,882` (`12.08%` CAGR)** even after deleting the Top 20 home runs, and **`13.52%` CAGR / `-6.94%` Max DD (`0/0` Prop blowns)** using completely un-tuned generic textbook EMAs (`50/150`, `10/30`, `20/50`).
+- **Darwinex Zero Benchmark (`1.0×` & `1.5×`):** `1.0× Base` (`+425.07%`, `-12.42%` DD, `2.56%` 95% Monthly VaR, `-1.12%` worst day) gets **`~2.53×`** DARWIN VaR normalization boost (`1.5× Mildly Risky`: `+1,069.34%`, `-18.12%` DD, `3.83%` VaR, `-1.68%` worst day — outperforming `ThalesResearch` `-10.05%` tail day risk).
+
+![Darwinex Comparison Tearsheet](artifacts/darwinex_comparison_tearsheet.png)
 
 ---
 
@@ -120,12 +125,14 @@ This is the selected production configuration across **`3 × $100k` FundedNext S
 pip install -r requirements.txt
 python scripts/run_full_portfolio_audit.py     # Personal 1x-4x + FundedNext V1-V2f (21d/14d)
 python scripts/run_monthly_ledger.py           # Full 2015-2026 monthly Personal & Prop grids
-python scripts/run_monte_carlo_evals.py        # 3,063 daily evals + 10k V2b eval-time MC + 5k horizon MC
+python scripts/run_monte_carlo_evals.py        # 3,063 daily evals + 10k V2b/FloatSafe MC + 5k MC
 python scripts/run_friction_stress_test.py     # Heavy live friction stress + Leave-One-Out
 python scripts/run_stepping_risk_audit.py      # Static vs Pyramiding vs Two-Way Stepping
+python scripts/run_forensic_robustness_audit.py # Streaks, Outlier Removal, OOS & Darwinex metrics
 ```
 
 ### Detailed Documentation
+- Forensic Audits, Zero-Tuning Proof & Darwinex Zero: [`docs/FORENSIC_AUDIT_AND_ROBUSTNESS.md`](docs/FORENSIC_AUDIT_AND_ROBUSTNESS.md)
 - Strategy Specs & Blind Plateau Proofs: [`docs/STRATEGY_RULES.md`](docs/STRATEGY_RULES.md)
 - Friction, Slippage & Leave-One-Out Audits: [`docs/FRICTION_AND_COMMISSIONS.md`](docs/FRICTION_AND_COMMISSIONS.md)
 - FundedNext `21d/14d` Policy, `V1–V2f` & Evals: [`docs/PROP_FIRM_POLICY.md`](docs/PROP_FIRM_POLICY.md)

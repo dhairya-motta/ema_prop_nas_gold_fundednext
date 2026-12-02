@@ -38,13 +38,15 @@ def main():
     print("2. FUNDEDNEXT STATIC ($100k | 80% SPLIT | 21d FIRST / 14d CYCLE | START IN P1 DAY 1)")
     print("=" * 96)
     versions = [
-        ("V1: Safe Max-Safety (2.5/2.0 -> 1.00x)", 2.5, 2.0, 1.00),
-        ("V2a: Mild Plus      (3.0/2.0 -> 1.25x)", 3.0, 2.0, 1.25),
-        ("V2b: Little Aggr    (3.0/2.5 -> 1.50x)", 3.0, 2.5, 1.50),
-        ("V2c: Med Aggr       (3.5/2.5 -> 1.75x)", 3.5, 2.5, 1.75),
-        ("V2d: Full 2x Funded (3.5/2.5 -> 2.00x)", 3.5, 2.5, 2.00),
-        ("V2e: High 2.5x Fund (4.0/2.5 -> 2.50x)", 4.0, 2.5, 2.50),
-        ("V2f: Ultra 3x Fund  (4.0/3.0 -> 3.00x)", 4.0, 3.0, 3.00),
+        ("V1: Safe Max-Safety   (2.5/2.0 -> 1.00x)", 2.5, 2.0, 1.00),
+        ("V2a: Mild Plus        (3.0/2.0 -> 1.25x)", 3.0, 2.0, 1.25),
+        ("V2b-Zero: Zero-Fail   (2.0/2.0 -> 1.50x)", 2.0, 2.0, 1.50),
+        ("V2b-Safe: Float-Safe* (2.25/2.0 -> 1.50x)", 2.25, 2.0, 1.50),
+        ("V2b: Closed Ref       (3.0/2.5 -> 1.50x)", 3.0, 2.5, 1.50),
+        ("V2c: Med Aggr         (3.5/2.5 -> 1.75x)", 3.5, 2.5, 1.75),
+        ("V2d: Full 2x Funded   (3.5/2.5 -> 2.00x)", 3.5, 2.5, 2.00),
+        ("V2e: High 2.5x Fund   (4.0/2.5 -> 2.50x)", 4.0, 2.5, 2.50),
+        ("V2f: Ultra 3x Fund    (4.0/3.0 -> 3.00x)", 4.0, 3.0, 3.00),
     ]
     for lbl, m1, m2, mf in versions:
         pr = sim.simulate_prop_firm_payouts(
@@ -53,7 +55,7 @@ def main():
         )
         mo100 = pr['net_cash_after_fees'] / (yrs * 12.0)
         print(
-            f"  {lbl:39s} | Net=${pr['net_cash_after_fees']:8,.0f} "
+            f"  {lbl:41s} | Net=${pr['net_cash_after_fees']:8,.0f} "
             f"(${mo100:,.0f}/mo | $300k: ${mo100*3:,.0f}/mo) | "
             f"Chks={pr['total_checks']:3d} (Avg ${pr['avg_check_size']:,.0f}) | "
             f"Blown(Fd/Ev)={pr['blown_accounts']}/{pr['failed_evals']} | FundedTime={pr['funded_pct']:4.1f}%"

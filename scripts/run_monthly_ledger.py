@@ -73,12 +73,14 @@ def main():
 
     # 2. FundedNext Monthly Ledgers (Start-at-P1, 21d/14d Cooldown)
     r_v1 = sim.simulate_prop_firm_payouts(p1_mult=2.5, p2_mult=2.0, funded_mult=1.00, start_in_p1=True)
+    r_v2b_safe = sim.simulate_prop_firm_payouts(p1_mult=2.25, p2_mult=2.0, funded_mult=1.50, start_in_p1=True)
     r_v2b = sim.simulate_prop_firm_payouts(p1_mult=3.0, p2_mult=2.5, funded_mult=1.50, start_in_p1=True)
     r_v2d = sim.simulate_prop_firm_payouts(p1_mult=3.5, p2_mult=2.5, funded_mult=2.00, start_in_p1=True)
 
     print_monthly_prop_table("2. FUNDEDNEXT V1 SAFE MAX-SAFETY (2.5x P1 / 2.0x P2 -> 1.00x Funded | 21d/14d Rule)", sim, r_v1)
-    print_monthly_prop_table("3. FUNDEDNEXT V2b LITTLE AGGRESSIVE (3.0x P1 / 2.5x P2 -> 1.50x Funded | 21d/14d Rule)", sim, r_v2b)
-    print_monthly_prop_table("4. FUNDEDNEXT V2d FULL 2x FUNDED (3.5x P1 / 2.5x P2 -> 2.00x Funded | 21d/14d Rule)", sim, r_v2d)
+    print_monthly_prop_table("3. FUNDEDNEXT V2b-FLOATSAFE (2.25x P1 / 2.0x P2 -> 1.50x Funded | 21d/14d Rule)", sim, r_v2b_safe)
+    print_monthly_prop_table("4. FUNDEDNEXT V2b CLOSED-REF (3.0x P1 / 2.5x P2 -> 1.50x Funded | 21d/14d Rule)", sim, r_v2b)
+    print_monthly_prop_table("5. FUNDEDNEXT V2d FULL 2x FUNDED (3.5x P1 / 2.5x P2 -> 2.00x Funded | 21d/14d Rule)", sim, r_v2d)
 
 
 if __name__ == '__main__':

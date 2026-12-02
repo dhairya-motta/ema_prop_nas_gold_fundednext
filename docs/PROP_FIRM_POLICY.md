@@ -33,17 +33,23 @@ All prop simulations enforce FundedNext 2-Step Static mechanics across **`2015-0
 
 ---
 
-## 3. Final Chosen Blueprint: `V2b` (`3.0× P1 → 2.5× P2 → 1.50× Funded`)
+## 3. Final Chosen Blueprint: `V2b-FloatSafe` (`2.25× P1 → 2.0× P2 → 1.50× Funded`)
 
-| Stage | Portfolio Mult | Gold Manip Risk (`$100k`) | Each of 4 EMA Engines (`$100k`) | Capital / Outlay Notes |
+> **Why `2.25× P1` replaces `3.0× P1`:** Hourly continuous floating-equity monitoring (`docs/FORENSIC_AUDIT_AND_ROBUSTNESS.md`) showed `3.0× P1` hits `-$5,398..-$6,187` on tail days against FundedNext's `-$5,000` floating daily loss rule (`3` eval fails under hourly continuous monitoring, `$142,496` net). **`2.25× P1` (max floating drop `-$4,092..-$4,124`) and `2.0× P1` (`-$3,638`, zero eval fails)** keep every day safely inside the `-$5,000` floating rule and earn `$145,719–$147,124` continuous-floating (`$199,607` closed-trade historical / `$566,839` 5k MC median on `$300k`).
+
+| Stage | `V2b-FloatSafe ★` Mult | Gold Manip Risk (`$100k`) | Each of 4 EMA Engines (`$100k`) | Capital / Outlay Notes |
 | :--- | :---: | :---: | :---: | :--- |
-| **Phase 1 (`+8.0%`)** | **`3.00×`** | **`1.05%` (`$1,050`)** | **`0.450%` (`$450`)** | Day-1 entry fee: **`$499`** per `$100k` (**`$1,497`** for `3 × $100k`). Recommended backup reserve: **`$1,497`** |
-| **Phase 2 (`+5.0%`)** | **`2.50×`** | **`0.875%` (`$875`)** | **`0.375%` (`$375`)** | No additional fee upon Phase 1 pass (`90.2%` historical `P2\|P1`, `89.6%` MC `P2\|P1`) |
-| **Funded (`21d/14d`, `80%`)** | **`1.50×`** | **`0.525%` (`$525`)** | **`0.225%` (`$225`)** | `89` historical checks (`$2,352` avg); `63/143` (`44.1%`) payout months; `6 × $499 = $2,994` total fees (`11.86 yrs`) |
+| **Phase 1 (`+8.0%`)** | **`2.25×`** *(or `2.00×` 0-Fail)* | **`0.788%` (`$788`)** | **`0.338%` (`$338`)** | Day-1 fee: **`$499`** per `$100k` (`$1,497` for `3 × $100k`); keep `$1,497` reserve |
+| **Phase 2 (`+5.0%`)** | **`2.00×`** | **`0.700%` (`$700`)** | **`0.300%` (`$300`)** | Zero extra fee upon Phase 1 pass (`93.1%` historical & MC `P2\|P1`) |
+| **Funded (`21d/14d`, `80%`)** | **`1.50×`** | **`0.525%` (`$525`)** | **`0.225%` (`$225`)** | `86` closed checks (`$2,356` avg), **`$199,607`** net (`$4,206/mo` @ `$300k`); max Funded floating drop `-$3,027` |
+
+- **`V2b-FloatSafe` (`2.25×/2.0× → 1.50×`) Dedicated MC:** `84.1%` clean first-try pass (`90.3%` P1, `93.1%` P2|P1), `117.4d` clean median (`59.4d + 40.6d`), **`133.3d`** until Funded #1 w/ retries (`$499` med / `$596` mean fees); `11.83-Yr` Career `5k MC` = **`79` checks** (`$2,171` single check med), **`$1,497`** fees med (`$4,491` @300k), **`$188,946`** net med (`$566,839` / **`$3,992/mo`** on `$300k`, `88.4%` funded).
+
+*(Closed-trade `V2b` reference `3.0× / 2.5× → 1.50×` breakdown preserved below for completeness.)*
 
 ---
 
-## 4. Dedicated `V2b` Trade-Exact Monte Carlo (`scripts/run_monte_carlo_evals.py`)
+## 4. Closed-Trade `V2b` Reference (`3.0× P1 / 2.5× P2 → 1.50×`) Trade-Exact MC (`scripts/run_monte_carlo_evals.py`)
 
 ### A. Time Required to Pass Eval (`10,000` Trade-Exact Block-Bootstrap Paths, Calendar Days)
 

@@ -298,12 +298,14 @@ def main():
 
     print("1. ROLLING DAILY ASYMMETRIC EVALS (`3,063` Daily Starts, `2015-01..2026-09`):")
     for lbl, m1, m2 in [
-        ("1.0x / 1.0x (Base)",        1.0, 1.0),
-        ("2.5x P1 / 2.0x P2 (Safe)",  2.5, 2.0),
-        ("3.0x P1 / 2.0x P2 (Sweet)", 3.0, 2.0),
-        ("3.0x P1 / 2.5x P2 (V2b)",   3.0, 2.5),
-        ("3.5x P1 / 2.5x P2 (V2d)",   3.5, 2.5),
-        ("4.0x P1 / 2.5x P2 (Sprint)",4.0, 2.5),
+        ("1.0x / 1.0x (Base)",           1.0,  1.0),
+        ("2.0x / 2.0x (ZeroFail)",       2.0,  2.0),
+        ("2.25x / 2.0x (FloatSafe*)",    2.25, 2.0),
+        ("2.5x P1 / 2.0x P2 (Safe)",     2.5,  2.0),
+        ("3.0x P1 / 2.0x P2 (Sweet)",    3.0,  2.0),
+        ("3.0x P1 / 2.5x P2 (V2b Ref)",  3.0,  2.5),
+        ("3.5x P1 / 2.5x P2 (V2d)",      3.5,  2.5),
+        ("4.0x P1 / 2.5x P2 (Sprint)",   4.0,  2.5),
     ]:
         outs, dp1, dp2, dtot = _sim_asym_evals_nb(start_ints, entry_int, day_int, base_ret, m1, m2)
         n_dec = int(np.sum(outs != 0))
@@ -328,17 +330,19 @@ def main():
 
     print("\n2. 5,000-PATH TRADE-EXACT MONTE CARLO (`11.83-Yr` FundedNext Lifecycle, `21d/14d` Rule):")
     for idx, (lbl, m1, m2, mf) in enumerate([
-        ("V1: 2.5/2.0 -> 1.00x", 2.5, 2.0, 1.00),
-        ("V2a: 3.0/2.0 -> 1.25x", 3.0, 2.0, 1.25),
-        ("V2b: 3.0/2.5 -> 1.50x", 3.0, 2.5, 1.50),
-        ("V2c: 3.5/2.5 -> 1.75x", 3.5, 2.5, 1.75),
-        ("V2d: 3.5/2.5 -> 2.00x", 3.5, 2.5, 2.00),
+        ("V1: 2.5/2.0 -> 1.00x",       2.5,  2.0, 1.00),
+        ("V2a: 3.0/2.0 -> 1.25x",      3.0,  2.0, 1.25),
+        ("V2b-Zero: 2.0/2.0 -> 1.50x", 2.0,  2.0, 1.50),
+        ("V2b-Safe: 2.25/2.0->1.50x",  2.25, 2.0, 1.50),
+        ("V2b-Ref: 3.0/2.5 -> 1.50x",  3.0,  2.5, 1.50),
+        ("V2c: 3.5/2.5 -> 1.75x",      3.5,  2.5, 1.75),
+        ("V2d: 3.5/2.5 -> 2.00x",      3.5,  2.5, 2.00),
     ]):
         nets, chks, bf, be, fp = _sim_trade_mc_lifecycle_nb(base_ret, d_start, d_end, n_bd, 142, m1, m2, mf, 5000, 700 + idx)
         p5, p50, p95 = np.percentile(nets, [5, 50, 95])
         mn = np.mean(nets)
         print(
-            f"  {lbl:22s} | MEAN=${mn:8,.0f} (${mn*3/142:,.0f}/mo @300k) | MED=${p50:8,.0f} | "
+            f"  {lbl:25s} | MEAN=${mn:8,.0f} (${mn*3/142:,.0f}/mo @300k) | MED=${p50:8,.0f} | "
             f"P5..P95=${p5:7,.0f}..${p95:8,.0f} | Resets={np.mean(bf+be):.2f} | Funded={np.mean(fp):.1f}%"
         )
 
@@ -503,6 +507,24 @@ def main():
     fig.savefig(chart_out, dpi=160, facecolor=fig.get_facecolor())
     plt.close(fig)
     print(f"\nSaved Monte Carlo chart: {chart_out}")
+
+    print("\n5. DEDICATED FLOAT-SAFE BLUEPRINT V2b-Safe (2.25x P1 / 2.0x P2 -> 1.50x Funded) MC SUMMARY:")
+    fs_out, fs_p1, fs_p2, fs_tot, fr_tot, fr_att = _sim_v2b_eval_time_mc_nb(base_ret, d_start, d_end, n_bd, 2.25, 2.0, 10000, 991)
+    pm = fs_out == 1; p1m = (fs_out == 1) | (fs_out == -2)
+    print(
+        f"  Eval Time (10k MC): Full={np.mean(pm)*100:.1f}% (P1={np.mean(p1m)*100:.1f}%, P2|P1={np.sum(pm)/np.sum(p1m)*100:.1f}%) | "
+        f"Clean Med={np.median(fs_tot[pm]*td_to_cal):.1f}d (P1={np.median(fs_p1[p1m]*td_to_cal):.1f}d + P2={np.median(fs_p2[pm]*td_to_cal):.1f}d) | "
+        f"Until Funded #1 Med={np.median(fr_tot[fr_tot>0]*td_to_cal):.1f}d (Mean={np.mean(fr_tot[fr_tot>0]*td_to_cal):.1f}d, Fees Med=${np.median(fr_att[fr_tot>0]*499):,.0f}, Mean=${np.mean(fr_att[fr_tot>0]*499):,.0f})"
+    )
+    nets_s, grs_s, fee_s, chk_s, bf_s, be_s, fp_s, fpay_s, a_chk_s = _sim_v2b_horizon_mc_nb(
+        base_ret, d_start, d_end, n_bd, 142, 2.25, 2.0, 1.50, 5000, 992
+    )
+    print(
+        f"  11.83-Yr Lifecycle (5k MC): Checks Med={int(np.median(chk_s))} (SingleChk Med=${np.median(a_chk_s):,.0f}) | "
+        f"$100k Net Med=${np.median(nets_s):,.0f} (Mean=${np.mean(nets_s):,.0f}) | "
+        f"$300k Net Med=${np.median(nets_s)*3:,.0f} (${np.median(nets_s)*3/142:,.0f}/mo, Mean=${np.mean(nets_s)*3/142:,.0f}/mo) | "
+        f"Fees Med=${np.median(fee_s):,.0f} ($300k ${np.median(fee_s)*3:,.0f}) | Funded={np.mean(fp_s):.1f}%"
+    )
 
 
 if __name__ == '__main__':
