@@ -281,7 +281,7 @@ def _sim_v2b_horizon_mc_nb(t_rets, d_start, d_end, n_bd, n_blocks, m1, m2, m_fun
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_5engine_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_6engine_portfolio_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
     df['entry_dt'] = pd.to_datetime(df['entry_dt']).dt.tz_localize(None)
     df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
@@ -347,8 +347,8 @@ def main():
         )
 
     td_to_cal = 365.25 / 252.0
-    print("\n3. DEDICATED V2b (3.0x P1 / 2.5x P2) EVAL PASS-TIME MONTE CARLO (`10,000` Trade-Exact Paths):")
-    s_out, s_p1, s_p2, s_tot, r_tot, r_att = _sim_v2b_eval_time_mc_nb(base_ret, d_start, d_end, n_bd, 3.0, 2.5, 10000, 901)
+    print("\n3. DEDICATED FINAL-FINAL V2b-FloatSafe (2.25x P1 / 2.0x P2) EVAL PASS-TIME MONTE CARLO (`10,000` Trade-Exact Paths):")
+    s_out, s_p1, s_p2, s_tot, r_tot, r_att = _sim_v2b_eval_time_mc_nb(base_ret, d_start, d_end, n_bd, 2.25, 2.0, 10000, 901)
     pass_mask = s_out == 1
     p1_pass_mask = (s_out == 1) | (s_out == -2)
     single_full_rate = np.mean(pass_mask) * 100.0
@@ -380,7 +380,7 @@ def main():
         f"P75=${fq[2]:,.0f} P90=${fq[3]:,.0f}"
     )
 
-    print("\n4. DEDICATED V2b (3.0x P1 / 2.5x P2 -> 1.50x Funded) PAYOUTS & FEES MC (`5,000` Paths Across Horizons):")
+    print("\n4. DEDICATED V2b-FloatSafe (2.25x P1 / 2.0x P2 -> 1.50x Funded) PAYOUTS & FEES MC (`5,000` Paths Across Horizons):")
     horizon_specs = [
         ("1-Yr  (12 blk)", 12),
         ("2-Yr  (24 blk)", 24),
@@ -390,7 +390,7 @@ def main():
     horizon_results = {}
     for idx, (h_lbl, n_blk) in enumerate(horizon_specs):
         nets, gross, fees_arr, chks, bf, be, fp, fpay_td, all_chk = _sim_v2b_horizon_mc_nb(
-            base_ret, d_start, d_end, n_bd, n_blk, 3.0, 2.5, 1.50, 5000, 950 + idx
+            base_ret, d_start, d_end, n_bd, n_blk, 2.25, 2.0, 1.50, 5000, 950 + idx
         )
         resets = bf + be
         net_q = np.percentile(nets, [10, 25, 50, 75, 90])
@@ -437,7 +437,7 @@ def main():
     ax1.hist(retry_cal, bins=bins1, density=True, alpha=0.50, color='#f59e0b', label=f'Until Funded #1 w/ Retries (Med {np.median(retry_cal):.0f}d)')
     ax1.axvline(np.median(tot_cal), color='#38bdf8', lw=2, ls='--')
     ax1.axvline(np.median(retry_cal), color='#f59e0b', lw=2, ls='--')
-    ax1.set_title('V2b (3.0x P1 / 2.5x P2) Eval Time to Pass (10,000 MC Paths)', color='#f8fafc', fontweight='bold', fontsize=11)
+    ax1.set_title('V2b-FloatSafe (2.25x P1 / 2.0x P2) Eval Time to Pass (10,000 MC Paths)', color='#f8fafc', fontweight='bold', fontsize=11)
     ax1.set_xlabel('Calendar Days from Start', color='#cbd5e1')
     ax1.set_ylabel('Probability Density', color='#cbd5e1')
     ax1.legend(facecolor='#0f172a', edgecolor='#475569', labelcolor='#f8fafc', fontsize=8.8)
@@ -499,7 +499,7 @@ def main():
     ax4.grid(alpha=0.18, color='#94a3b8')
 
     fig.suptitle(
-        'FINAL CHOSEN BLUEPRINT: V2b (3.0x P1 -> 2.5x P2 -> 1.50x Funded) Trade-Exact Monte Carlo',
+        'FINAL CHOSEN BLUEPRINT (6-ENGINE): V2b-FloatSafe (2.25x P1 -> 2.0x P2 -> 1.50x Funded) Monte Carlo',
         color='#f8fafc', fontweight='bold', fontsize=13.5, y=0.98
     )
     plt.tight_layout(rect=[0, 0, 1, 0.955])
@@ -508,8 +508,8 @@ def main():
     plt.close(fig)
     print(f"\nSaved Monte Carlo chart: {chart_out}")
 
-    print("\n5. DEDICATED FLOAT-SAFE BLUEPRINT V2b-Safe (2.25x P1 / 2.0x P2 -> 1.50x Funded) MC SUMMARY:")
-    fs_out, fs_p1, fs_p2, fs_tot, fr_tot, fr_att = _sim_v2b_eval_time_mc_nb(base_ret, d_start, d_end, n_bd, 2.25, 2.0, 10000, 991)
+    print("\n5. CLOSED-TRADE REFERENCE V2b (3.0x P1 / 2.5x P2 -> 1.50x Funded) MC SUMMARY:")
+    fs_out, fs_p1, fs_p2, fs_tot, fr_tot, fr_att = _sim_v2b_eval_time_mc_nb(base_ret, d_start, d_end, n_bd, 3.0, 2.5, 10000, 991)
     pm = fs_out == 1; p1m = (fs_out == 1) | (fs_out == -2)
     print(
         f"  Eval Time (10k MC): Full={np.mean(pm)*100:.1f}% (P1={np.mean(p1m)*100:.1f}%, P2|P1={np.sum(pm)/np.sum(p1m)*100:.1f}%) | "
@@ -517,7 +517,7 @@ def main():
         f"Until Funded #1 Med={np.median(fr_tot[fr_tot>0]*td_to_cal):.1f}d (Mean={np.mean(fr_tot[fr_tot>0]*td_to_cal):.1f}d, Fees Med=${np.median(fr_att[fr_tot>0]*499):,.0f}, Mean=${np.mean(fr_att[fr_tot>0]*499):,.0f})"
     )
     nets_s, grs_s, fee_s, chk_s, bf_s, be_s, fp_s, fpay_s, a_chk_s = _sim_v2b_horizon_mc_nb(
-        base_ret, d_start, d_end, n_bd, 142, 2.25, 2.0, 1.50, 5000, 992
+        base_ret, d_start, d_end, n_bd, 142, 3.0, 2.5, 1.50, 5000, 992
     )
     print(
         f"  11.83-Yr Lifecycle (5k MC): Checks Med={int(np.median(chk_s))} (SingleChk Med=${np.median(a_chk_s):,.0f}) | "

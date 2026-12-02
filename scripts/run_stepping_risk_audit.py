@@ -4,7 +4,7 @@ import pandas as pd
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_5engine_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_6engine_portfolio_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
     df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
     df = df.sort_values('exit_dt').reset_index(drop=True)
@@ -51,7 +51,7 @@ def main():
         calmar = cagr / max_dd if max_dd > 0 else 0.0
         print(f"  {mode:12s} | End=${b:10,.2f} | CAGR={cagr:5.2f}% | MaxDD={max_dd:5.2f}% | Calmar={calmar:4.2f}")
 
-    print(f"Stepping Risk Audit on 5-Engine Config E ({len(df):,} trades, {yrs_span:.2f} yrs):")
+    print(f"Stepping Risk Audit on 6-Engine Config E + JPX 30m ({len(df):,} trades, {yrs_span:.2f} yrs):")
     for m in ['static', 'pyramiding', 'two_way']:
         simulate_stepping(m)
 

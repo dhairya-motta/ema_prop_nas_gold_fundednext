@@ -38,38 +38,42 @@ def print_monthly_prop_table(title, sim, res):
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_5engine_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_6engine_portfolio_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
     df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
 
     sim = PortfolioSimulator(df, start_capital=100000.0)
 
-    # 1. Personal $100k Monthly Return Matrix (1.0x Base)
-    pers = sim.simulate_personal_compounding(risk_mult=1.0)
-    df_calc = sim.trades_df.copy()
-    df_calc['eq'] = pers['trade_eq']
-    df_calc['ym'] = df_calc['exit_dt'].dt.to_period('M')
-    all_m = pd.period_range('2015-01', '2026-11', freq='M')
-    m_end = df_calc.groupby('ym')['eq'].last().reindex(all_m).ffill().fillna(100000.0)
-    m_ret = (m_end / m_end.shift(1).fillna(100000.0) - 1.0) * 100.0
+    def print_personal_month_table(label, mult):
+        pers = sim.simulate_personal_compounding(risk_mult=mult)
+        df_calc = sim.trades_df.copy()
+        df_calc['eq'] = pers['trade_eq']
+        df_calc['ym'] = df_calc['exit_dt'].dt.to_period('M')
+        all_m = pd.period_range('2015-01', '2026-11', freq='M')
+        m_end = df_calc.groupby('ym')['eq'].last().reindex(all_m).ffill().fillna(100000.0)
+        m_ret = (m_end / m_end.shift(1).fillna(100000.0) - 1.0) * 100.0
 
-    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-    print("=" * 122)
-    print("1. PERSONAL $100,000 COMPOUNDING MONTHLY RETURNS (%, `1.0x Base` `Config E`, `2015-2026`)")
-    print("=" * 122)
-    print(f"{'Year':>4} | " + " | ".join(f"{m:>6}" for m in months) + f" | {'YrRet%':>7} | {'EndEquity':>11}")
-    print("-" * 122)
-    prev_y = 100000.0
-    for y in range(2015, 2027):
-        vals = []
-        for mo in range(1, 13):
-            p = pd.Period(f"{y}-{mo:02d}", freq='M')
-            vals.append(f"{m_ret[p]:+5.1f}%" if p in m_ret.index else f"{'---':>6}")
-        end_p = pd.Period(f"{y}-11" if y == 2026 else f"{y}-12", freq='M')
-        y_end = m_end[end_p]
-        y_ret = (y_end / prev_y - 1.0) * 100.0
-        print(f"{y:4d} | " + " | ".join(vals) + f" | {y_ret:+6.1f}% | ${y_end:10,.0f}")
-        prev_y = y_end
+        months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+        print("\n" + "=" * 122)
+        print(f"{label} (End ${pers['ending_balance']:,.0f} | CAGR {pers['cagr']:.2f}% | MaxDD -{pers['max_drawdown_pct']:.2f}% | Sharpe {pers['daily_sharpe']:.2f} | PosMo {(m_ret>0).sum()}/{len(m_ret)})")
+        print("=" * 122)
+        print(f"{'Year':>4} | " + " | ".join(f"{m:>6}" for m in months) + f" | {'YrRet%':>7} | {'EndEquity':>11}")
+        print("-" * 122)
+        prev_y = 100000.0
+        for y in range(2015, 2027):
+            vals = []
+            for mo in range(1, 13):
+                p = pd.Period(f"{y}-{mo:02d}", freq='M')
+                vals.append(f"{m_ret[p]:+5.1f}%" if p in m_ret.index else f"{'---':>6}")
+            end_p = pd.Period(f"{y}-11" if y == 2026 else f"{y}-12", freq='M')
+            y_end = m_end[end_p]
+            y_ret = (y_end / prev_y - 1.0) * 100.0
+            print(f"{y:4d} | " + " | ".join(vals) + f" | {y_ret:+6.1f}% | ${y_end:10,.0f}")
+            prev_y = y_end
+
+    # 1. Personal $100k Monthly Return Matrices (1.0x Base & 1.5x Mild Risky)
+    print_personal_month_table("1A. PERSONAL $100,000 COMPOUNDING MONTHLY RETURNS (1.0x BASE | 6-Engine Config E)", 1.0)
+    print_personal_month_table("1B. PERSONAL $100,000 COMPOUNDING MONTHLY RETURNS (1.5x MILD RISKY | 6-Engine Config E)", 1.5)
 
     # 2. FundedNext Monthly Ledgers (Start-at-P1, 21d/14d Cooldown)
     r_v1 = sim.simulate_prop_firm_payouts(p1_mult=2.5, p2_mult=2.0, funded_mult=1.00, start_in_p1=True)

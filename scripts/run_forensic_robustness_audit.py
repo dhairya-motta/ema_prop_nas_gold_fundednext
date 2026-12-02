@@ -51,7 +51,7 @@ def calc_darwinex_stats(pf_df, risk_mult):
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_5engine_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_6engine_portfolio_trades_2015_2026.parquet')
     pf = pd.read_parquet(data_path)
     pf['exit_dt'] = pd.to_datetime(pf['exit_dt']).dt.tz_localize(None)
     pf = pf.sort_values('exit_dt').reset_index(drop=True)

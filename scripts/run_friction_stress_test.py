@@ -7,11 +7,11 @@ from src.portfolio_simulator import PortfolioSimulator
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_5engine_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_6engine_portfolio_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
     df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
 
-    print("Running Live Slippage Stress & Leave-One-Engine-Out Ablation on 5-Engine Config E...")
+    print("Running Live Slippage Stress & Leave-One-Engine-Out Ablation on 6-Engine Config E...")
 
     # 1. Baseline vs Live Stressed (DAX 3.5 pts vs 2.0, SPX 1.0 pt vs 0.60, Core -0.05R)
     sim_base = PortfolioSimulator(df)
