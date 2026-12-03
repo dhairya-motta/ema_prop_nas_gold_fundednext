@@ -40,3 +40,24 @@ Marking all concurrent open positions across all **10 engines (`XAUUSD` D1+H1+H1
 | **Positive Months (`143` mos)** | — | **`98 / 143` (`68.5%`)** | **`98 / 143` (`68.5%`)** |
 
 ![Darwinex Comparison Tearsheet](../artifacts/darwinex_comparison_tearsheet.png)
+
+---
+
+## 4. Full-Portfolio Overfitting Audit (`191` Portfolios: Local Jitter, Coin-Flips & Monkeys)
+
+Executed via `python scripts/run_10engine_overfitting_monkey_audit.py` across all 10 engines (`2015–Nov 2026`, full spread, commission, swaps, and gap slippage):
+- **Trade Expectancy Significance (`N = 5,907`):** Mean `+0.2759 R/trade` (`SE = 0.0376`), **`t = 7.34`**, **`p = 1.21e-13`**; `1,000`-path random trade-order shuffle Max DD Med **`-9.31%`** (`P95 = -13.80%`, `P99 = -15.83%`, `100% > $100k`).
+- **Trend (`7`) vs. Mean Reversion (`3`) Diversification:** Monthly return correlation = **`+0.058`** (orthogonal). In red Trend months (`-1.85%/mo` avg), the `3` MR engines averaged **`+0.21%/mo`**.
+
+| Experiment (`2015–Nov 2026`, `10-Engine`) | `% Profitable` | Pers `1.0×` Med (`P10 → P90`) | Med CAGR / Max DD / Sharpe | Prop `V2b-FloatSafe` Med (`P10 → P90`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Master `10-Engine` (Exact)** | `100%` | **`$1,089,953`** | **`22.30%`** / `-10.81%` / **`1.99`** | **`$280,882`** |
+| **Fast Simulator `10-Engine` (Exact)** | `100%` | **`$1,098,665`** | **`22.32%`** / `-10.31%` / **`2.01`** | **`$282,722`** |
+| **Test A — Local Jitter Around Actual Rules (`40×`)** | **`100.0%` (`40/40`)** | **`$467,540`** (`$389k → $588k`) | **`13.84%`** / `-11.56%` / **`1.37`** (`Max 1.65`) | **`$187,632`** (`$168k → $208k`) |
+| **Test C — Random Params on Same Structure (`50×`)** | **`98.0%` (`49/50`)** | `$203,686` (`$129k → $306k`) | `6.18%` / `-16.89%` / `0.69` (`Max 1.22`) | `$98,123` (`$54k → $140k`) |
+| **Test B — `50/50` Coin-Flip Entries @ Exact Freq/SL/TP (`50×`)** | **`18.0%` (`9/50`)** | **`$67,430`** (`$50k → $104k`) | **`-3.26%`** / `-41.23%` / **`-0.35`** (`Max 0.24`) | `$16,235` (`-$1.9k → $44k`) |
+| **Test D — Blind Monkeys Random TF/Dir/Algo/Params (`50×`)** | **`28.0%` (`14/50`)** | **`$69,031`** (`$7.8k → $131k`) | **`-3.07%`** / `-45.52%` / **`-0.31`** (`Max 1.00`) | `$14,826` (`-$21k → $60k`) |
+
+- **Empirical Overfitting Verdict:** `0 / 150` Coin-Flip, Same-Structure Random, or Blind Monkey portfolios matched our `10-Engine` Sharpe or Equity (`p = 0.0196`, beats `100%` of placebos), while `100%` of Local Jitters (`40/40`) remained strongly profitable (`$389k–$721k`). However, because exact rules (`22.3%` CAGR / `$1.09M`) outperform the `40×` local jitter median (`13.84%` CAGR / `$467.5k` / Prop `$187.6k`), conservative forward live budgeting should anchor expectations near the **`14%–16%` CAGR (`~$185k–$210k` V2b Prop)** jitter plateau band.
+
+![10-Engine Overfitting & Monkey Audit](../artifacts/10engine_overfitting_monkey_audit.png)

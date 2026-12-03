@@ -188,6 +188,7 @@ Continuous hourly floating-equity auditing (`2015–2026`, all 10 engines) confi
 Full deep-dive in [`docs/FORENSIC_AUDIT_AND_ROBUSTNESS.md`](docs/FORENSIC_AUDIT_AND_ROBUSTNESS.md):
 - **Heavy Live Friction & Leave-One-Out (`10-Engine`):** Stressed spreads (`DAX 3.5 pts`, `SPX 1.0 pt`, `JPX 20.0 pts`, `XAU $0.60/oz`, `Core -0.05R`, `EURUSD` heavy friction) keep Personal `$100k` at **`$722,604` (`18.14%` CAGR, `12.99%` DD)**, `V1` Prop at **`$159,624`**, and `V2b` Prop at **`$246,909`**. Dropping any single engine retains `15.59%–21.70%` CAGR and `1.79–1.96` Sharpe.
 - **Home-Run Outlier Removal & OOS Splits:** Deleting Top `20` wins retains **`$803,107` (`19.19%` CAGR, `1.79` Sharpe)**; chronological splits accelerate from **`19.81%` IS (`2015–20`)** → **`19.58%` OOS1 (`2021–24`)** → **`36.83%` Forward (`2025–26`, `-4.60%` DD, `2.99` Sharpe)**.
+- **Overfitting, Local Jitter, Coin-Flip & Monkey Placebos (`191` Full Portfolios):** Trade `t = 7.34` (`p = 1.21e-13`), Trend vs MR corr **`+0.058`** (`+0.21%/mo` MR cushion in red Trend months). Local Jitter (`40/40 = 100%` green, Med `13.84%` CAGR / `$467.5k` / Prop `$187.6k`) & Same-Structure Random (`49/50 = 98%` green, Med `6.18%` CAGR) crush `50/50` Coin-Flips (`18%` green, `-3.26%` CAGR, `-206 R`) and Blind Monkeys (`28%` green, `-3.07%` CAGR, `-274 R`). (`python scripts/run_10engine_overfitting_monkey_audit.py`)
 - **Darwinex Zero Benchmark (`1.0×` & `1.5×`):** `1.0× Base` (`+989.95%`, `-10.81%` DD, `2.75%` 95% Monthly VaR, `-1.82%` worst day) gets **`~2.37×`** DARWIN VaR normalization boost (`1.5× Mildly Risky`: `+3,352.96%`, `-15.90%` DD, `4.11%` VaR, `-2.72%` worst day).
 
 ---
@@ -202,6 +203,7 @@ python scripts/run_monte_carlo_evals.py        # 3,063 daily evals + 10k Persona
 python scripts/run_friction_stress_test.py     # Heavy live friction stress + Leave-One-Out
 python scripts/run_stepping_risk_audit.py      # Static vs Pyramiding vs Two-Way Stepping
 python scripts/run_forensic_robustness_audit.py # Streaks, Outlier Removal, OOS & Darwinex metrics
+python scripts/run_10engine_overfitting_monkey_audit.py # 191-Portfolio Jitter, Coin-Flip & Monkey Audit
 ```
 
 ### Detailed Documentation & MT5 EA
