@@ -7,9 +7,9 @@ from src.portfolio_simulator import PortfolioSimulator
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_7engine_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_8engine_portfolio_trades_2015_2026.parquet')
 
-    print(f"Loading 7-Engine Portfolio (`Config E`) dataset from {data_path}...")
+    print(f"Loading 8-Engine Portfolio (`Config E + Mean Reversion`) dataset from {data_path}...")
     df_trades = pd.read_parquet(data_path)
     df_trades['exit_dt'] = pd.to_datetime(df_trades['exit_dt']).dt.tz_localize(None)
     print(f"Loaded {len(df_trades):,} audited trades across {df_trades['exit_dt'].min().date()} to {df_trades['exit_dt'].max().date()}.")
