@@ -147,7 +147,7 @@ def _sim_v2b_eval_time_mc_nb(t_rets, d_start, d_end, n_bd, m1, m2, n_sim, seed):
         p1_done_td = -1
         attempts = 1
         first_recorded = False
-        max_blocks = 120
+        max_blocks = 240
         for _ in range(max_blocks):
             b0 = np.random.randint(0, max_start)
             done = False
@@ -279,9 +279,75 @@ def _sim_v2b_horizon_mc_nb(t_rets, d_start, d_end, n_bd, n_blocks, m1, m2, m_fun
     return nets, gross, fees_arr, chks, bln_fd, bln_ev, fd_pct, first_pay_td, chk_vals[:chk_ptr]
 
 
+@njit
+def _sim_personal_mc_nb(t_rets, d_start, d_end, n_bd, n_blocks, mult, n_sim, seed):
+    max_start = n_bd - 21
+    np.random.seed(seed)
+    end_eq = np.zeros(n_sim, dtype=np.float64)
+    max_dds = np.zeros(n_sim, dtype=np.float64)
+    cagrs = np.zeros(n_sim, dtype=np.float64)
+    yrs = n_blocks / 12.0
+
+    for s in range(n_sim):
+        b = 100000.0
+        pk = 100000.0
+        mdd = 0.0
+        for _ in range(n_blocks):
+            b0 = np.random.randint(0, max_start)
+            for dd in range(21):
+                day_i = b0 + dd
+                for ti in range(d_start[day_i], d_end[day_i]):
+                    b *= (1.0 + t_rets[ti] * mult)
+                    if b > pk:
+                        pk = b
+                    dd_cur = (b - pk) / pk
+                    if dd_cur < mdd:
+                        mdd = dd_cur
+        end_eq[s] = b
+        max_dds[s] = mdd * 100.0
+        cagrs[s] = ((b / 100000.0) ** (1.0 / yrs) - 1.0) * 100.0
+    return end_eq, max_dds, cagrs
+
+
+def _print_eval_time_mc(title, base_ret, d_start, d_end, n_bd, m1, m2, td_to_cal, seed):
+    print(f"\n{title}")
+    s_out, s_p1, s_p2, s_tot, r_tot, r_att = _sim_v2b_eval_time_mc_nb(base_ret, d_start, d_end, n_bd, m1, m2, 10000, seed)
+    pass_mask = s_out == 1
+    p1_pass_mask = (s_out == 1) | (s_out == -2)
+    single_full_rate = np.mean(pass_mask) * 100.0
+    single_p1_rate = np.mean(p1_pass_mask) * 100.0
+    single_p2_given_p1 = np.sum(pass_mask) / np.sum(p1_pass_mask) * 100.0
+
+    p1_cal = s_p1[p1_pass_mask] * td_to_cal
+    p2_cal = s_p2[pass_mask] * td_to_cal
+    tot_cal = s_tot[pass_mask] * td_to_cal
+    retry_cal = r_tot[r_tot > 0] * td_to_cal
+    retry_fees_100k = r_att[r_tot > 0] * 499.0
+
+    for name, arr in [
+        ("Phase 1 Pass Days (Clean)", p1_cal),
+        ("Phase 2 Pass Days (Clean)", p2_cal),
+        ("Total Eval Days (Single-Try)", tot_cal),
+        ("Until Funded #1 Days (w/ Retries)", retry_cal),
+    ]:
+        q = np.percentile(arr, [10, 25, 50, 75, 90])
+        print(
+            f"  {name:34s} | P10={q[0]:5.1f}d | P25={q[1]:5.1f}d | MED={q[2]:5.1f}d | "
+            f"MEAN={np.mean(arr):5.1f}d | P75={q[3]:5.1f}d | P90={q[4]:5.1f}d"
+        )
+    fq = np.percentile(retry_fees_100k, [25, 50, 75, 90])
+    print(
+        f"  First-Try Rates: Full={single_full_rate:.1f}% (P1={single_p1_rate:.1f}%, P2|P1={single_p2_given_p1:.1f}%) | "
+        f"Attempts to Fund: Mean={np.mean(r_att[r_tot>0]):.2f}x (Med={int(np.median(r_att[r_tot>0]))}x) | "
+        f"Fees to Fund #1 ($100k): P25=${fq[0]:,.0f} Med=${fq[1]:,.0f} Mean=${np.mean(retry_fees_100k):,.0f} "
+        f"P75=${fq[2]:,.0f} P90=${fq[3]:,.0f}"
+    )
+    return tot_cal, retry_cal
+
+
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_6engine_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_7engine_portfolio_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
     df['entry_dt'] = pd.to_datetime(df['entry_dt']).dt.tz_localize(None)
     df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
@@ -310,13 +376,17 @@ def main():
         outs, dp1, dp2, dtot = _sim_asym_evals_nb(start_ints, entry_int, day_int, base_ret, m1, m2)
         n_dec = int(np.sum(outs != 0))
         n_pass = int(np.sum(outs == 1))
+        n_fail_p1 = int(np.sum(outs == -1))
+        n_fail_p2 = int(np.sum(outs == -2))
+        n_pend = int(np.sum(outs == 0))
         n_p1 = int(np.sum((outs == 1) | (outs == -2)))
         full_r = n_pass / n_dec * 100.0
         p2_c = n_pass / n_p1 * 100.0
+        pass_per_mo = (n_dec / 141.0) * (full_r / 100.0)
         print(
-            f"  {lbl:27s} | Full={full_r:5.1f}% | P1={n_p1/n_dec*100:5.1f}% | KeepP2|P1={p2_c:5.1f}% | "
-            f"MedDays={int(np.median(dtot[outs==1])):3d}d (P1={int(np.median(dp1[outs==1])):2d}+P2={int(np.median(dp2[outs==1])):2d}) | "
-            f"Cost=${499.0/(full_r/100.0):5,.0f}"
+            f"  {lbl:27s} | Full={full_r:5.1f}% ({n_pass}/{n_dec}, P1f={n_fail_p1}, P2f={n_fail_p2}, Open={n_pend}) | P1={n_p1/n_dec*100:5.1f}% | KeepP2|P1={p2_c:5.1f}% | "
+            f"Med={int(np.median(dtot[outs==1])):3d}d (P1={int(np.median(dp1[outs==1])):2d}+P2={int(np.median(dp2[outs==1])):2d}) Mean={np.mean(dtot[outs==1]):5.1f}d | "
+            f"Pass/Mo={pass_per_mo:4.1f} | Cost=${499.0/(full_r/100.0):5,.0f}"
         )
 
     bdays_full = pd.date_range(df['exit_date'].min(), df['exit_date'].max(), freq='B')
@@ -347,37 +417,26 @@ def main():
         )
 
     td_to_cal = 365.25 / 252.0
-    print("\n3. DEDICATED FINAL-FINAL V2b-FloatSafe (2.25x P1 / 2.0x P2) EVAL PASS-TIME MONTE CARLO (`10,000` Trade-Exact Paths):")
-    s_out, s_p1, s_p2, s_tot, r_tot, r_att = _sim_v2b_eval_time_mc_nb(base_ret, d_start, d_end, n_bd, 2.25, 2.0, 10000, 901)
-    pass_mask = s_out == 1
-    p1_pass_mask = (s_out == 1) | (s_out == -2)
-    single_full_rate = np.mean(pass_mask) * 100.0
-    single_p1_rate = np.mean(p1_pass_mask) * 100.0
-    single_p2_given_p1 = np.sum(pass_mask) / np.sum(p1_pass_mask) * 100.0
+    print("\n2B. 10,000-PATH TRADE-EXACT MONTE CARLO ($100k PERSONAL COMPOUNDING ACCOUNT):")
+    for m_lbl, mult in [("Base 1.0x", 1.0), ("Mild Risky 1.5x", 1.5)]:
+        for h_lbl, n_blk in [("1-Yr  (12 blk)", 12), ("5-Yr  (60 blk)", 60), ("11.83-Yr (142 blk)", 142)]:
+            eq, mdd, cagr = _sim_personal_mc_nb(base_ret, d_start, d_end, n_bd, n_blk, mult, 10000, int(800 + mult * 10 + n_blk))
+            eq_q = np.percentile(eq, [5, 25, 50, 75, 95])
+            dd_q = np.percentile(mdd, [5, 50, 95])
+            cg_q = np.percentile(cagr, [5, 50, 95])
+            print(
+                f"  {m_lbl:16s} | {h_lbl:18s} | Eq Med=${eq_q[2]:10,.0f} (P5=${eq_q[0]:9,.0f}, P25=${eq_q[1]:9,.0f}, "
+                f"P75=${eq_q[3]:10,.0f}, P95=${eq_q[4]:10,.0f}) | CAGR Med={cg_q[1]:5.2f}% (P5..P95 {cg_q[0]:4.1f}%..{cg_q[2]:4.1f}%) | "
+                f"MaxDD Med={dd_q[1]:6.2f}% (P95Tail={dd_q[0]:6.2f}%)"
+            )
 
-    p1_cal = s_p1[p1_pass_mask] * td_to_cal
-    p2_cal = s_p2[pass_mask] * td_to_cal
-    tot_cal = s_tot[pass_mask] * td_to_cal
-    retry_cal = r_tot[r_tot > 0] * td_to_cal
-    retry_fees_100k = r_att[r_tot > 0] * 499.0
-
-    for name, arr in [
-        ("Phase 1 Pass Days (Clean)", p1_cal),
-        ("Phase 2 Pass Days (Clean)", p2_cal),
-        ("Total Eval Days (Single-Try)", tot_cal),
-        ("Until Funded #1 Days (w/ Retries)", retry_cal),
-    ]:
-        q = np.percentile(arr, [10, 25, 50, 75, 90])
-        print(
-            f"  {name:34s} | P10={q[0]:5.1f}d | P25={q[1]:5.1f}d | MED={q[2]:5.1f}d | "
-            f"MEAN={np.mean(arr):5.1f}d | P75={q[3]:5.1f}d | P90={q[4]:5.1f}d"
-        )
-    fq = np.percentile(retry_fees_100k, [25, 50, 75, 90])
-    print(
-        f"  First-Try Rates: Full={single_full_rate:.1f}% (P1={single_p1_rate:.1f}%, P2|P1={single_p2_given_p1:.1f}%) | "
-        f"Attempts to Fund: Mean={np.mean(r_att[r_tot>0]):.2f}x (Med={int(np.median(r_att[r_tot>0]))}x) | "
-        f"Fees to Fund #1 ($100k): P25=${fq[0]:,.0f} Med=${fq[1]:,.0f} Mean=${np.mean(retry_fees_100k):,.0f} "
-        f"P75=${fq[2]:,.0f} P90=${fq[3]:,.0f}"
+    _print_eval_time_mc(
+        "3A. BASE RISK (1.0x P1 / 1.0x P2) EVAL PASS-TIME MONTE CARLO (`10,000` Trade-Exact Paths):",
+        base_ret, d_start, d_end, n_bd, 1.0, 1.0, td_to_cal, 900
+    )
+    tot_cal, retry_cal = _print_eval_time_mc(
+        "3B. DEDICATED FINAL V2b-FloatSafe (2.25x P1 / 2.0x P2) EVAL PASS-TIME MONTE CARLO (`10,000` Trade-Exact Paths):",
+        base_ret, d_start, d_end, n_bd, 2.25, 2.0, td_to_cal, 901
     )
 
     print("\n4. DEDICATED V2b-FloatSafe (2.25x P1 / 2.0x P2 -> 1.50x Funded) PAYOUTS & FEES MC (`5,000` Paths Across Horizons):")
@@ -499,7 +558,7 @@ def main():
     ax4.grid(alpha=0.18, color='#94a3b8')
 
     fig.suptitle(
-        'FINAL CHOSEN BLUEPRINT (6-ENGINE): V2b-FloatSafe (2.25x P1 -> 2.0x P2 -> 1.50x Funded) Monte Carlo',
+        'FINAL CHOSEN BLUEPRINT (7-ENGINE): V2b-FloatSafe (2.25x P1 -> 2.0x P2 -> 1.50x Funded) Monte Carlo',
         color='#f8fafc', fontweight='bold', fontsize=13.5, y=0.98
     )
     plt.tight_layout(rect=[0, 0, 1, 0.955])
