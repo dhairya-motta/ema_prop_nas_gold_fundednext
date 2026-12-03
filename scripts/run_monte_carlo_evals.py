@@ -347,7 +347,7 @@ def _print_eval_time_mc(title, base_ret, d_start, d_end, n_bd, m1, m2, td_to_cal
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_8engine_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_10engine_portfolio_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
     df['entry_dt'] = pd.to_datetime(df['entry_dt']).dt.tz_localize(None)
     df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
@@ -558,7 +558,7 @@ def main():
     ax4.grid(alpha=0.18, color='#94a3b8')
 
     fig.suptitle(
-        'FINAL CHOSEN BLUEPRINT (8-ENGINE): V2b-FloatSafe (2.25x P1 -> 2.0x P2 -> 1.50x Funded) Monte Carlo',
+        'FINAL CHOSEN BLUEPRINT (10-ENGINE): V2b-FloatSafe (2.25x P1 -> 2.0x P2 -> 1.50x Funded) Monte Carlo',
         color='#f8fafc', fontweight='bold', fontsize=13.5, y=0.98
     )
     plt.tight_layout(rect=[0, 0, 1, 0.955])

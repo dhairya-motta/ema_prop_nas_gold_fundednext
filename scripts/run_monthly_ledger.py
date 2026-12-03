@@ -38,7 +38,7 @@ def print_monthly_prop_table(title, sim, res):
 
 def main():
     repo_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    data_path = os.path.join(repo_dir, 'data', 'master_8engine_portfolio_trades_2015_2026.parquet')
+    data_path = os.path.join(repo_dir, 'data', 'master_10engine_portfolio_trades_2015_2026.parquet')
     df = pd.read_parquet(data_path)
     df['exit_dt'] = pd.to_datetime(df['exit_dt']).dt.tz_localize(None)
 
@@ -72,8 +72,8 @@ def main():
             prev_y = y_end
 
     # 1. Personal $100k Monthly Return Matrices (1.0x Base & 1.5x Mild Risky)
-    print_personal_month_table("1A. PERSONAL $100,000 COMPOUNDING MONTHLY RETURNS (1.0x BASE | 8-Engine Config E)", 1.0)
-    print_personal_month_table("1B. PERSONAL $100,000 COMPOUNDING MONTHLY RETURNS (1.5x MILD RISKY | 8-Engine Config E)", 1.5)
+    print_personal_month_table("1A. PERSONAL $100,000 COMPOUNDING MONTHLY RETURNS (1.0x BASE | 10-Engine Config E)", 1.0)
+    print_personal_month_table("1B. PERSONAL $100,000 COMPOUNDING MONTHLY RETURNS (1.5x MILD RISKY | 10-Engine Config E)", 1.5)
 
     # 2. FundedNext Monthly Ledgers (Start-at-P1, 21d/14d Cooldown)
     r_v1 = sim.simulate_prop_firm_payouts(p1_mult=2.5, p2_mult=2.0, funded_mult=1.00, start_in_p1=True)
