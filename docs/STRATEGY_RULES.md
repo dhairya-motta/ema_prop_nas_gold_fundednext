@@ -66,3 +66,10 @@ All **10 portfolio engines** (`5,907` trades across `2015-01-01` to `2026-11-13`
 - **Stop, Target & Friction:** `max(2.5 × Wilder ATR(14), 2.0 pts)` SL | **`1:2.0 R`** capped limit TP (`300`-bar max hold) | **`0.60 pt`** base (`1.00 pt` stressed).
 - **Plateau & Edge:** **`13/49` (`26.5%`)** 3-way green with `7/9` centered `3×3` block (`IS 1.22 / Blind OOS1 1.08 / Forward 1.40`, Stressed `+35.9 R`, `Corr_8E = +0.02`).
 - **Risk & Stats:** **`0.15%`** | `317` trades | `38.2%` WR | **`+39.6 R`** (`PF 1.20`).
+
+---
+
+## Multi-Asset Mean-Reversion Research Funnel (`11E` Institutional Variant vs Rejects)
+Every remaining market was screened across `16,740` configs (`15m–4h`) + `49`-cell (`Length 10–50 × StdDev 1.5–3.0`) 3-way split grids:
+- **Held-Out Passing Sleeve (`11E` Uncapped Variant — `DE40 4H BB(40, 2.25) Snap Both 4RR`):** Passed standalone `49`-cell plateau (`17/49 = 34.7%` 3-way green, `N=168`, `+30.0 R`, `PF 1.24`; runner-up `BB(30, 1.75) 3RR` `13/49` = `+60.0 R`), and adding it to `10E` (`11E`) lifts uncapped personal compounding to **`$1,139,255` (`22.76%` CAGR, `2.01` Sharpe, `-10.14%` Max DD)**. However, it was held out of the unified `10E` live allocation because concurrent intraday overlap under a strict `-5%` continuous hourly daily drawdown constraint hit **`-$5,052`** (exceeding the `-$5,000` breach ceiling, vs **`-$4,688`** for clean `10E`).
+- **Rejected Markets:** `JPXJPY` (`14%–20%` thin plateaus, median stressed `PF = 0.96–0.98`) and `EURUSD` (`8%–12%` sparse cells, crushed by `-0.70p/-0.10p` `3×` Wed overnight swaps).
